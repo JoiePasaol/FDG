@@ -350,7 +350,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
                 cx={ball.x}
                 cy={ball.y}
                 r={BALL_RADIUS + 4}
-                fill="oklch(0.85 0.15 320 / 0.3)"
+                fill="oklch(0.554 0.224 28 / 0.4)"
               />
               <circle cx={ball.x} cy={ball.y} r={BALL_RADIUS} fill="url(#ballGrad)" />
               <circle
