@@ -171,7 +171,18 @@ function Index() {
           onReset={resetAll}
         />
 
-        <GameBoard onLand={handleLand} isOpen={modalOpen} />
+        <GameBoard
+          onLand={handleLand}
+          isOpen={modalOpen}
+          disabled={!currentPlayer || currentPlayer.lives <= 0}
+          disabledLabel={
+            players.length === 0
+              ? "Add a player first"
+              : !currentPlayer
+                ? "Select a player"
+                : "No lives left"
+          }
+        />
       </div>
 
       <footer className="mt-8 text-xs text-muted-foreground/70">
