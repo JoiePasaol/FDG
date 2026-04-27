@@ -161,16 +161,7 @@ function Index() {
         </p>
       </header>
 
-      <div className="w-full flex flex-col items-center gap-6 relative z-10">
-        <PlayersPanel
-          players={players}
-          currentPlayerId={currentPlayerId}
-          onAdd={addPlayer}
-          onRemove={removePlayer}
-          onSelect={selectPlayer}
-          onReset={resetAll}
-        />
-
+      <div className="w-full max-w-6xl flex flex-col lg:flex-row lg:items-start justify-center gap-6 relative z-10">
         <GameBoard
           onLand={handleLand}
           isOpen={modalOpen}
@@ -183,6 +174,18 @@ function Index() {
                 : "No lives left"
           }
         />
+
+        <aside className="w-full lg:max-w-sm lg:sticky lg:top-8 order-first lg:order-last flex justify-center">
+          <PlayersPanel
+            players={players}
+            currentPlayerId={currentPlayerId}
+            onAdd={addPlayer}
+            onRemove={removePlayer}
+            onSelect={selectPlayer}
+            onReset={resetAll}
+          />
+        </aside>
+      </div>
       </div>
 
       <footer className="mt-8 text-xs text-muted-foreground/70">
