@@ -238,18 +238,18 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           className="w-full h-auto rounded-[1.6rem] block"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 0%, oklch(0.3 0.12 320 / 0.6), oklch(0.18 0.06 290) 70%)",
+              "radial-gradient(ellipse at 50% 0%, oklch(0.554 0.224 28 / 0.55), oklch(0.16 0 0) 70%)",
           }}
         >
           <defs>
             <radialGradient id="ballGrad" cx="30%" cy="30%">
-              <stop offset="0%" stopColor="oklch(0.99 0.02 280)" />
-              <stop offset="60%" stopColor="oklch(0.85 0.12 320)" />
-              <stop offset="100%" stopColor="oklch(0.55 0.18 320)" />
+              <stop offset="0%" stopColor="oklch(0.978 0.002 247)" />
+              <stop offset="60%" stopColor="oklch(0.7 0.2 28)" />
+              <stop offset="100%" stopColor="oklch(0.34 0.14 28)" />
             </radialGradient>
             <radialGradient id="pinGrad" cx="35%" cy="35%">
-              <stop offset="0%" stopColor="oklch(0.98 0.02 280)" />
-              <stop offset="100%" stopColor="oklch(0.7 0.15 280)" />
+              <stop offset="0%" stopColor="oklch(0.978 0.002 247)" />
+              <stop offset="100%" stopColor="oklch(0.554 0.224 28)" />
             </radialGradient>
             <filter id="ballGlow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="b" />
@@ -270,7 +270,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           {/* Decorative top arc */}
           <path
             d={`M 20 60 Q ${BOARD_W / 2} 0 ${BOARD_W - 20} 60`}
-            stroke="oklch(0.7 0.18 320 / 0.5)"
+            stroke="oklch(0.554 0.224 28 / 0.6)"
             strokeWidth="2"
             fill="none"
           />
@@ -292,7 +292,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
               width="3"
               height={SLOT_HEIGHT + 20}
               rx="1.5"
-              fill="oklch(0.7 0.15 290 / 0.5)"
+              fill="oklch(0.554 0.224 28 / 0.6)"
             />
           ))}
 
@@ -334,7 +334,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
                   textAnchor="middle"
                   fontSize="13"
                   fontWeight="600"
-                  fill="oklch(0.98 0.01 280)"
+                  fill="oklch(0.978 0.002 247)"
                   fontFamily="var(--font-display)"
                 >
                   {cat.label}
@@ -350,7 +350,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
                 cx={ball.x}
                 cy={ball.y}
                 r={BALL_RADIUS + 4}
-                fill="oklch(0.85 0.15 320 / 0.3)"
+                fill="oklch(0.554 0.224 28 / 0.4)"
               />
               <circle cx={ball.x} cy={ball.y} r={BALL_RADIUS} fill="url(#ballGrad)" />
               <circle
