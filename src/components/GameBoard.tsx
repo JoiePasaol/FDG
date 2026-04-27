@@ -270,7 +270,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           {/* Decorative top arc */}
           <path
             d={`M 20 60 Q ${BOARD_W / 2} 0 ${BOARD_W - 20} 60`}
-            stroke="oklch(0.7 0.18 320 / 0.5)"
+            stroke="oklch(0.554 0.224 28 / 0.6)"
             strokeWidth="2"
             fill="none"
           />
@@ -292,7 +292,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
               width="3"
               height={SLOT_HEIGHT + 20}
               rx="1.5"
-              fill="oklch(0.7 0.15 290 / 0.5)"
+              fill="oklch(0.554 0.224 28 / 0.6)"
             />
           ))}
 
