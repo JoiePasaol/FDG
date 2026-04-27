@@ -186,7 +186,6 @@ function Index() {
           />
         </aside>
       </div>
-      </div>
 
       <footer className="mt-8 text-xs text-muted-foreground/70">
         Made with ✨ — every drop is a new question
