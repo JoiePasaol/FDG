@@ -334,7 +334,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
                   textAnchor="middle"
                   fontSize="13"
                   fontWeight="600"
-                  fill="oklch(0.98 0.01 280)"
+                  fill="oklch(0.978 0.002 247)"
                   fontFamily="var(--font-display)"
                 >
                   {cat.label}
