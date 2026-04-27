@@ -71,9 +71,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
     setActiveSlot(null);
     landedRef.current = false;
     setTimeout(() => setLeverPulled(false), 400);
-  }, [isOpen, disabled]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _drop_deps_marker = null;
 
     // Slight horizontal randomness from the top
     const startX = BOARD_W / 2 + (Math.random() - 0.5) * 20;
@@ -85,7 +82,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
     };
     ballRef.current = newBall;
     setBall(newBall);
-  }, [isOpen]);
+  }, [isOpen, disabled]);
 
   // physics loop
   useEffect(() => {
