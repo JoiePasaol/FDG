@@ -53,9 +53,11 @@ interface BallState {
 interface GameBoardProps {
   onLand: (category: CategoryId) => void;
   isOpen: boolean;
+  disabled?: boolean;
+  disabledLabel?: string;
 }
 
-export function GameBoard({ onLand, isOpen }: GameBoardProps) {
+export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoardProps) {
   const [ball, setBall] = useState<BallState | null>(null);
   const [leverPulled, setLeverPulled] = useState(false);
   const [activeSlot, setActiveSlot] = useState<CategoryId | null>(null);
@@ -64,11 +66,14 @@ export function GameBoard({ onLand, isOpen }: GameBoardProps) {
   const landedRef = useRef(false);
 
   const drop = useCallback(() => {
-    if (ballRef.current || isOpen) return;
+    if (ballRef.current || isOpen || disabled) return;
     setLeverPulled(true);
     setActiveSlot(null);
     landedRef.current = false;
     setTimeout(() => setLeverPulled(false), 400);
+  }, [isOpen, disabled]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _drop_deps_marker = null;
 
     // Slight horizontal randomness from the top
     const startX = BOARD_W / 2 + (Math.random() - 0.5) * 20;
