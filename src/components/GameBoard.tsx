@@ -53,9 +53,11 @@ interface BallState {
 interface GameBoardProps {
   onLand: (category: CategoryId) => void;
   isOpen: boolean;
+  disabled?: boolean;
+  disabledLabel?: string;
 }
 
-export function GameBoard({ onLand, isOpen }: GameBoardProps) {
+export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoardProps) {
   const [ball, setBall] = useState<BallState | null>(null);
   const [leverPulled, setLeverPulled] = useState(false);
   const [activeSlot, setActiveSlot] = useState<CategoryId | null>(null);
@@ -64,7 +66,7 @@ export function GameBoard({ onLand, isOpen }: GameBoardProps) {
   const landedRef = useRef(false);
 
   const drop = useCallback(() => {
-    if (ballRef.current || isOpen) return;
+    if (ballRef.current || isOpen || disabled) return;
     setLeverPulled(true);
     setActiveSlot(null);
     landedRef.current = false;
@@ -80,7 +82,7 @@ export function GameBoard({ onLand, isOpen }: GameBoardProps) {
     };
     ballRef.current = newBall;
     setBall(newBall);
-  }, [isOpen]);
+  }, [isOpen, disabled]);
 
   // physics loop
   useEffect(() => {
@@ -190,7 +192,8 @@ export function GameBoard({ onLand, isOpen }: GameBoardProps) {
       <div className="flex items-center gap-4">
         <button
           onClick={drop}
-          disabled={!!ball || isOpen}
+          disabled={!!ball || isOpen || disabled}
+          title={disabled && disabledLabel ? disabledLabel : undefined}
           className="group relative px-8 py-4 rounded-full font-display font-semibold text-lg
                      text-primary-foreground
                      transition-[transform,box-shadow] duration-300
@@ -210,7 +213,11 @@ export function GameBoard({ onLand, isOpen }: GameBoardProps) {
             >
               🎰
             </span>
-            {ball ? "Falling..." : "Pull the Lever"}
+            {ball
+              ? "Falling..."
+              : disabled && disabledLabel
+                ? disabledLabel
+                : "Pull the Lever"}
           </span>
           <span
             className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
