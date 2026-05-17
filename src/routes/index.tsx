@@ -30,6 +30,16 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
+
+  const toggleMute = useCallback(() => {
+    setMuted((m) => {
+      const next = !m;
+      sfx.setMuted(next);
+      if (!next) sfx.prime();
+      return next;
+    });
+  }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
