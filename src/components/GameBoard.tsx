@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { CATEGORIES, CATEGORY_ORDER, type CategoryId } from "@/lib/questions";
+import { sfx } from "@/lib/sounds";
 
 // Board geometry (logical units - SVG viewBox)
 const BOARD_W = 480;
