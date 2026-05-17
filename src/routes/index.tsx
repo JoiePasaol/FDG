@@ -6,6 +6,7 @@ import { PlayersPanel } from "@/components/PlayersPanel";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import { createPlayer, type Player } from "@/lib/players";
 import { sfx } from "@/lib/sounds";
+import { music } from "@/lib/music";
 
 export const Route = createFileRoute("/")({
   head: () => ({
