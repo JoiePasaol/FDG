@@ -202,9 +202,9 @@ function Index() {
             <button
               onClick={toggleMusic}
               className="text-xs font-semibold hover:opacity-80 transition-opacity"
-              aria-label={musicOn ? "Stop background music" : "Play background music"}
+              aria-label={musicOn ? "Turn music off" : "Turn music on"}
             >
-              {musicOn ? "🎵 Music" : "🎵 Play"}
+              {musicOn ? "🎵 Music: On" : "🎵 Music: Off"}
             </button>
             <input
               type="range"
