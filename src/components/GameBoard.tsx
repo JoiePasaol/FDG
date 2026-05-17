@@ -161,6 +161,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         const cat = CATEGORY_ORDER[slotIndex];
         landedRef.current = true;
         setActiveSlot(cat);
+        sfx.land();
         // small settle delay before opening modal
         setTimeout(() => {
           onLand(cat);
