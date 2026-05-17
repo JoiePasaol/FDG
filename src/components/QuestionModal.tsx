@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import type { Player } from "@/lib/players";
 import { sfx } from "@/lib/sounds";
