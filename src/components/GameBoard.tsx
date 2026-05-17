@@ -68,6 +68,8 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
 
   const drop = useCallback(() => {
     if (ballRef.current || isOpen || disabled) return;
+    sfx.prime();
+    sfx.lever();
     setLeverPulled(true);
     setActiveSlot(null);
     landedRef.current = false;
