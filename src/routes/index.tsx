@@ -32,6 +32,8 @@ function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(35);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -40,6 +42,23 @@ function Index() {
       if (!next) sfx.prime();
       return next;
     });
+  }, []);
+
+  const toggleMusic = useCallback(() => {
+    setMusicOn((on) => {
+      if (on) {
+        music.stop();
+        return false;
+      }
+      music.setVolume(musicVolume / 100);
+      music.play();
+      return true;
+    });
+  }, [musicVolume]);
+
+  const onVolumeChange = useCallback((v: number) => {
+    setMusicVolume(v);
+    music.setVolume(v / 100);
   }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
