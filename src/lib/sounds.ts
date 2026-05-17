@@ -72,6 +72,16 @@ export const sfx = {
       tone({ freq: 1047, duration: 0.22, type: "sine", volume: 0.16, delay: 0.18 });
     }
   },
+  celebrate() {
+    // Cheery arpeggio fanfare
+    const notes = [523, 659, 784, 1047, 1319];
+    notes.forEach((f, i) => {
+      tone({ freq: f, duration: 0.18, type: "triangle", volume: 0.16, delay: i * 0.07 });
+      tone({ freq: f * 2, duration: 0.14, type: "sine", volume: 0.08, delay: i * 0.07 + 0.02 });
+    });
+    // Sparkle tail
+    tone({ freq: 1568, endFreq: 2637, duration: 0.4, type: "sine", volume: 0.12, delay: 0.45 });
+  },
   answer() {
     tone({ freq: 600, endFreq: 1200, duration: 0.18, type: "triangle", volume: 0.18 });
     tone({ freq: 900, endFreq: 1600, duration: 0.22, type: "sine", volume: 0.14, delay: 0.08 });
