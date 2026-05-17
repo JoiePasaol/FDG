@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { CATEGORIES, CATEGORY_ORDER, type CategoryId } from "@/lib/questions";
+import { sfx } from "@/lib/sounds";
 
 // Board geometry (logical units - SVG viewBox)
 const BOARD_W = 480;
@@ -67,6 +68,8 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
 
   const drop = useCallback(() => {
     if (ballRef.current || isOpen || disabled) return;
+    sfx.prime();
+    sfx.lever();
     setLeverPulled(true);
     setActiveSlot(null);
     landedRef.current = false;
@@ -134,6 +137,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           b.vy = (b.vy - 2 * dot * ny) * RESTITUTION;
           // tiny random nudge so it never gets stuck
           b.vx += (Math.random() - 0.5) * 0.4;
+          sfx.pin();
         }
       }
 
@@ -157,6 +161,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         const cat = CATEGORY_ORDER[slotIndex];
         landedRef.current = true;
         setActiveSlot(cat);
+        sfx.land();
         // small settle delay before opening modal
         setTimeout(() => {
           onLand(cat);

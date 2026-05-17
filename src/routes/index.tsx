@@ -5,6 +5,7 @@ import { QuestionModal } from "@/components/QuestionModal";
 import { PlayersPanel } from "@/components/PlayersPanel";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import { createPlayer, type Player } from "@/lib/players";
+import { sfx } from "@/lib/sounds";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +30,16 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
+
+  const toggleMute = useCallback(() => {
+    setMuted((m) => {
+      const next = !m;
+      sfx.setMuted(next);
+      if (!next) sfx.prime();
+      return next;
+    });
+  }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
@@ -159,6 +170,13 @@ function Index() {
         <p className="text-muted-foreground max-w-md mx-auto text-sm sm:text-base">
           Add players, pull the lever, and let fate ask. Each player has 3 lives — pass to skip a question.
         </p>
+        <button
+          onClick={toggleMute}
+          className="mt-4 px-4 py-2 rounded-full text-xs font-semibold border border-border bg-secondary/40 backdrop-blur hover:bg-secondary/70 transition-colors"
+          aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+        >
+          {muted ? "🔇 Sound off" : "🔊 Sound on"}
+        </button>
       </header>
 
       <div className="w-full max-w-6xl flex flex-col lg:flex-row lg:items-start justify-center gap-6 relative z-10">
