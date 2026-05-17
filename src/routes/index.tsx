@@ -6,6 +6,7 @@ import { PlayersPanel } from "@/components/PlayersPanel";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import { createPlayer, type Player } from "@/lib/players";
 import { sfx } from "@/lib/sounds";
+import { music } from "@/lib/music";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +32,8 @@ function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(35);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -39,6 +42,23 @@ function Index() {
       if (!next) sfx.prime();
       return next;
     });
+  }, []);
+
+  const toggleMusic = useCallback(() => {
+    setMusicOn((on) => {
+      if (on) {
+        music.stop();
+        return false;
+      }
+      music.setVolume(musicVolume / 100);
+      music.play();
+      return true;
+    });
+  }, [musicVolume]);
+
+  const onVolumeChange = useCallback((v: number) => {
+    setMusicVolume(v);
+    music.setVolume(v / 100);
   }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -170,13 +190,36 @@ function Index() {
         <p className="text-muted-foreground max-w-md mx-auto text-sm sm:text-base">
           Add players, pull the lever, and let fate ask. Each player has 3 lives — pass to skip a question.
         </p>
-        <button
-          onClick={toggleMute}
-          className="mt-4 px-4 py-2 rounded-full text-xs font-semibold border border-border bg-secondary/40 backdrop-blur hover:bg-secondary/70 transition-colors"
-          aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
-        >
-          {muted ? "🔇 Sound off" : "🔊 Sound on"}
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <button
+            onClick={toggleMute}
+            className="px-4 py-2 rounded-full text-xs font-semibold border border-border bg-secondary/40 backdrop-blur hover:bg-secondary/70 transition-colors"
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+          >
+            {muted ? "🔇 SFX off" : "🔊 SFX on"}
+          </button>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-secondary/40 backdrop-blur">
+            <button
+              onClick={toggleMusic}
+              className="text-xs font-semibold hover:opacity-80 transition-opacity"
+              aria-label={musicOn ? "Stop background music" : "Play background music"}
+            >
+              {musicOn ? "🎵 Music" : "🎵 Play"}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={musicVolume}
+              onChange={(e) => onVolumeChange(Number(e.target.value))}
+              aria-label="Music volume"
+              className="w-24 accent-primary cursor-pointer"
+            />
+            <span className="text-[10px] text-muted-foreground w-7 text-right tabular-nums">
+              {musicVolume}
+            </span>
+          </div>
+        </div>
       </header>
 
       <div className="w-full max-w-6xl flex flex-col lg:flex-row lg:items-start justify-center gap-6 relative z-10">
