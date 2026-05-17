@@ -137,6 +137,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           b.vy = (b.vy - 2 * dot * ny) * RESTITUTION;
           // tiny random nudge so it never gets stuck
           b.vx += (Math.random() - 0.5) * 0.4;
+          sfx.pin();
         }
       }
 
