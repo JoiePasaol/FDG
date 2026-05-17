@@ -1,12 +1,11 @@
-// Ambient background music generated with Web Audio API.
-// Mystical pad loop — no assets required.
+// Jolly retro chiptune background music — Web Audio square-wave melody loop.
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let playing = false;
 let volume = 0.35;
 let loopTimer: number | null = null;
-let activeNodes: { osc: OscillatorNode; gain: GainNode }[] = [];
+let stepIndex = 0;
 
 function ac(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -25,66 +24,69 @@ function ac(): AudioContext | null {
   return ctx;
 }
 
-// A minor pentatonic-ish chord progression for a mystical vibe
-const PROGRESSION: number[][] = [
-  [220.0, 261.63, 329.63], // Am
-  [196.0, 246.94, 293.66], // G
-  [174.61, 220.0, 261.63], // F
-  [164.81, 207.65, 246.94], // E
+// Note helpers — MIDI to frequency
+const n = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
+
+// Jolly C-major melody (think 8-bit overworld). 0 = rest.
+// Notes in MIDI (C4=60). 16 steps per bar, 2 bars.
+const MELODY: number[] = [
+  // Bar 1: C E G C  B G E G
+  72, 0, 76, 0, 79, 0, 84, 0, 83, 0, 79, 0, 76, 0, 79, 0,
+  // Bar 2: A F A C  G E D C
+  81, 0, 77, 0, 81, 0, 84, 0, 79, 0, 76, 0, 74, 0, 72, 0,
+  // Bar 3: E G E C  D F A F
+  76, 0, 79, 0, 76, 0, 72, 0, 74, 0, 77, 0, 81, 0, 77, 0,
+  // Bar 4: G B D G  C2 G E C
+  79, 0, 83, 0, 86, 0, 79, 0, 84, 0, 79, 0, 76, 0, 72, 0,
 ];
 
-const CHORD_DURATION = 4.5; // seconds per chord
-let chordIndex = 0;
+// Bass line, one note per beat (4 per bar)
+const BASS: number[] = [
+  48, 48, 52, 52, // C C E E
+  53, 53, 55, 55, // F F G G
+  48, 48, 53, 53, // C C F F
+  55, 55, 48, 48, // G G C C
+];
 
-function playChord(freqs: number[]) {
+const STEP_MS = 130; // tempo — perky
+const STEPS_PER_BEAT = 2;
+
+function blip(freq: number, dur: number, type: OscillatorType, vol: number) {
   const a = ac();
   if (!a || !master) return;
-  const t0 = a.currentTime;
-  const dur = CHORD_DURATION;
-
-  freqs.forEach((f, i) => {
-    // Two detuned oscillators per note for warmth
-    [0, 1].forEach((d) => {
-      const osc = a.createOscillator();
-      const gain = a.createGain();
-      osc.type = d === 0 ? "sine" : "triangle";
-      osc.frequency.value = f * (d === 0 ? 1 : 1.005);
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.08 / (i + 1), t0 + 1.2);
-      gain.gain.setValueAtTime(0.08 / (i + 1), t0 + dur - 1.0);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.connect(gain).connect(master!);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.05);
-      activeNodes.push({ osc, gain });
-    });
-  });
-
-  // Sparkle bell on top occasionally
-  if (Math.random() < 0.6) {
-    const sparkle = a.createOscillator();
-    const sg = a.createGain();
-    sparkle.type = "sine";
-    const noteFreq = freqs[Math.floor(Math.random() * freqs.length)] * 4;
-    sparkle.frequency.value = noteFreq;
-    sg.gain.setValueAtTime(0.0001, t0 + 0.5);
-    sg.gain.exponentialRampToValueAtTime(0.06, t0 + 0.55);
-    sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.5);
-    sparkle.connect(sg).connect(master!);
-    sparkle.start(t0 + 0.5);
-    sparkle.stop(t0 + 2.6);
-    activeNodes.push({ osc: sparkle, gain: sg });
-  }
-
-  // Cleanup stale nodes
-  if (activeNodes.length > 40) activeNodes = activeNodes.slice(-20);
+  const t = a.currentTime;
+  const osc = a.createOscillator();
+  const g = a.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.setValueAtTime(vol, t + dur * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g).connect(master);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
 }
 
 function tick() {
   if (!playing) return;
-  playChord(PROGRESSION[chordIndex % PROGRESSION.length]);
-  chordIndex++;
-  loopTimer = window.setTimeout(tick, CHORD_DURATION * 1000 - 200);
+
+  const mel = MELODY[stepIndex % MELODY.length];
+  if (mel > 0) blip(n(mel), 0.16, "square", 0.18);
+
+  // Bass on each beat (every STEPS_PER_BEAT steps)
+  if (stepIndex % STEPS_PER_BEAT === 0) {
+    const bassNote = BASS[Math.floor(stepIndex / STEPS_PER_BEAT) % BASS.length];
+    blip(n(bassNote), 0.22, "triangle", 0.22);
+  }
+
+  // Hi-hat-ish noise click every other step for groove
+  if (stepIndex % 2 === 1) {
+    blip(8000 + Math.random() * 2000, 0.03, "square", 0.04);
+  }
+
+  stepIndex++;
+  loopTimer = window.setTimeout(tick, STEP_MS);
 }
 
 export const music = {
@@ -92,7 +94,7 @@ export const music = {
     if (playing) return;
     if (!ac()) return;
     playing = true;
-    chordIndex = 0;
+    stepIndex = 0;
     tick();
   },
   stop() {
@@ -100,16 +102,6 @@ export const music = {
     if (loopTimer) {
       clearTimeout(loopTimer);
       loopTimer = null;
-    }
-    if (master && ctx) {
-      // Quick fade out
-      const t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t);
-      master.gain.setValueAtTime(master.gain.value, t);
-      master.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-      window.setTimeout(() => {
-        if (master && ctx) master.gain.value = volume;
-      }, 500);
     }
   },
   toggle() {
