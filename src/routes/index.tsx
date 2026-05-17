@@ -170,16 +170,7 @@ function Index() {
 
   return (
     <main className="min-h-screen w-full flex flex-col items-center justify-start py-8 px-4 sm:py-12 relative">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-20 left-10 w-40 h-40 rounded-full opacity-40 blur-3xl"
-        style={{ background: "var(--gradient-love)", animation: "float 7s ease-in-out infinite" }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-20 right-10 w-52 h-52 rounded-full opacity-30 blur-3xl"
-        style={{ background: "var(--gradient-future)", animation: "float 9s ease-in-out infinite reverse" }}
-      />
+      <Starfield />
 
       <header className="text-center mb-6 sm:mb-8 relative z-10">
         <p className="uppercase tracking-[0.4em] text-xs text-muted-foreground mb-2 font-semibold">
