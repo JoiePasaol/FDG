@@ -95,7 +95,7 @@ export function QuestionModal({
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
-            onClick={onAnswer}
+            onClick={() => { sfx.answer(); onAnswer(); }}
             className="px-6 py-3 rounded-full font-semibold text-primary-foreground
                        transition-transform duration-200 hover:scale-105 active:scale-95"
             style={{
@@ -106,7 +106,7 @@ export function QuestionModal({
             ✨ Answer it
           </button>
           <button
-            onClick={onPass}
+            onClick={() => { sfx.pass(); onPass(); }}
             disabled={!canPass}
             className="px-6 py-3 rounded-full font-semibold text-foreground
                        border border-border bg-secondary/40 backdrop-blur
