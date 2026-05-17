@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import type { Player } from "@/lib/players";
 import { sfx } from "@/lib/sounds";
@@ -21,6 +22,10 @@ export function QuestionModal({
   onPass,
   onClose,
 }: QuestionModalProps) {
+  useEffect(() => {
+    if (open && category && question) sfx.celebrate();
+  }, [open, category, question]);
+
   if (!open || !category || !question) return null;
   const cat = CATEGORIES[category];
   const canPass = player ? player.lives > 0 : false;
