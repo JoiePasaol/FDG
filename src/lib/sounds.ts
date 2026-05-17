@@ -26,6 +26,8 @@ interface ToneOpts {
   delay?: number;
 }
 
+const SFX_GAIN = 2.8; // global volume boost
+
 function tone({ freq, endFreq, duration = 0.18, type = "sine", volume = 0.18, delay = 0 }: ToneOpts) {
   const a = ac();
   if (!a || muted) return;
@@ -35,8 +37,9 @@ function tone({ freq, endFreq, duration = 0.18, type = "sine", volume = 0.18, de
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t0);
   if (endFreq !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), t0 + duration);
+  const peak = Math.min(0.9, volume * SFX_GAIN);
   gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.01);
+  gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
   osc.connect(gain).connect(a.destination);
   osc.start(t0);
