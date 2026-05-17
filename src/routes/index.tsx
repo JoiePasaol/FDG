@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { GameBoard } from "@/components/GameBoard";
+import { Starfield } from "@/components/Starfield";
 import { QuestionModal } from "@/components/QuestionModal";
 import { PlayersPanel } from "@/components/PlayersPanel";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
