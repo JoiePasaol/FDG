@@ -269,13 +269,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
             </filter>
           </defs>
 
-          {/* Decorative top arc */}
-          <path
-            d={`M 20 60 Q ${BOARD_W / 2} 0 ${BOARD_W - 20} 60`}
-            stroke="oklch(0.554 0.224 28 / 0.6)"
-            strokeWidth="2"
-            fill="none"
-          />
 
           {/* Pins */}
           {PINS.map((p, i) => (

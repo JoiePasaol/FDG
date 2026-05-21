@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameBoard } from "@/components/GameBoard";
 import { Starfield } from "@/components/Starfield";
 import { QuestionModal } from "@/components/QuestionModal";
@@ -33,8 +33,6 @@ function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
-  const [musicVolume, setMusicVolume] = useState(35);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -45,22 +43,23 @@ function Index() {
     });
   }, []);
 
-  const toggleMusic = useCallback(() => {
-    setMusicOn((on) => {
-      if (on) {
-        music.stop();
-        return false;
-      }
-      music.setVolume(musicVolume / 100);
+  useEffect(() => {
+    const start = () => {
       music.play();
-      return true;
-    });
-  }, [musicVolume]);
-
-  const onVolumeChange = useCallback((v: number) => {
-    setMusicVolume(v);
-    music.setVolume(v / 100);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+    };
+    window.addEventListener("pointerdown", start);
+    window.addEventListener("keydown", start);
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      music.stop();
+    };
   }, []);
+
+
+
 
   const [modalOpen, setModalOpen] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
@@ -190,27 +189,6 @@ function Index() {
           >
             {muted ? "🔇 SFX off" : "🔊 SFX on"}
           </button>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-secondary/40 backdrop-blur">
-            <button
-              onClick={toggleMusic}
-              className="text-xs font-semibold hover:opacity-80 transition-opacity"
-              aria-label={musicOn ? "Turn music off" : "Turn music on"}
-            >
-              {musicOn ? "🎵 Music: On" : "🎵 Music: Off"}
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={musicVolume}
-              onChange={(e) => onVolumeChange(Number(e.target.value))}
-              aria-label="Music volume"
-              className="w-24 accent-primary cursor-pointer"
-            />
-            <span className="text-[10px] text-muted-foreground w-7 text-right tabular-nums">
-              {musicVolume}
-            </span>
-          </div>
         </div>
       </header>
 
