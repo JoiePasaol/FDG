@@ -33,8 +33,6 @@ function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
-  const [musicVolume, setMusicVolume] = useState(35);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
