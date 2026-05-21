@@ -241,20 +241,17 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         <svg
           viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
           className="w-full h-auto rounded-[1.6rem] block"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, oklch(0.554 0.224 28 / 0.55), oklch(0.16 0 0) 70%)",
-          }}
+          style={{ background: "transparent" }}
         >
           <defs>
             <radialGradient id="ballGrad" cx="30%" cy="30%">
-              <stop offset="0%" stopColor="oklch(0.978 0.002 247)" />
-              <stop offset="60%" stopColor="oklch(0.7 0.2 28)" />
-              <stop offset="100%" stopColor="oklch(0.34 0.14 28)" />
+              <stop offset="0%" stopColor="oklch(1 0 0)" />
+              <stop offset="70%" stopColor="oklch(0.96 0.02 220)" />
+              <stop offset="100%" stopColor="oklch(0.82 0.08 220)" />
             </radialGradient>
             <radialGradient id="pinGrad" cx="35%" cy="35%">
               <stop offset="0%" stopColor="oklch(0.978 0.002 247)" />
-              <stop offset="100%" stopColor="oklch(0.554 0.224 28)" />
+              <stop offset="100%" stopColor="oklch(0.78 0.14 215)" />
             </radialGradient>
             <filter id="ballGlow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="b" />
@@ -354,15 +351,21 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
               <circle
                 cx={ball.x}
                 cy={ball.y}
-                r={BALL_RADIUS + 4}
-                fill="oklch(0.554 0.224 28 / 0.4)"
+                r={BALL_RADIUS + 10}
+                fill="oklch(0.7 0.18 240 / 0.55)"
+              />
+              <circle
+                cx={ball.x}
+                cy={ball.y}
+                r={BALL_RADIUS + 5}
+                fill="oklch(0.85 0.15 230 / 0.7)"
               />
               <circle cx={ball.x} cy={ball.y} r={BALL_RADIUS} fill="url(#ballGrad)" />
               <circle
                 cx={ball.x - 3}
                 cy={ball.y - 3}
                 r={3}
-                fill="oklch(1 0 0 / 0.8)"
+                fill="oklch(1 0 0 / 0.95)"
               />
             </g>
           )}
