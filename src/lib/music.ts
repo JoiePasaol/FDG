@@ -3,7 +3,7 @@
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let playing = false;
-let volume = 0.35;
+let volume = 0.08;
 let loopTimer: number | null = null;
 let stepIndex = 0;
 
