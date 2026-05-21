@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameBoard } from "@/components/GameBoard";
 import { Starfield } from "@/components/Starfield";
 import { QuestionModal } from "@/components/QuestionModal";
@@ -42,6 +42,23 @@ function Index() {
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    const start = () => {
+      music.play();
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+    };
+    window.addEventListener("pointerdown", start);
+    window.addEventListener("keydown", start);
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      music.stop();
+    };
+  }, []);
+
+
 
 
   const [modalOpen, setModalOpen] = useState(false);
