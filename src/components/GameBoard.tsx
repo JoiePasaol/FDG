@@ -241,10 +241,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         <svg
           viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
           className="w-full h-auto rounded-[1.6rem] block"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 0%, oklch(0.554 0.224 28 / 0.55), oklch(0.16 0 0) 70%)",
-          }}
+          style={{ background: "transparent" }}
         >
           <defs>
             <radialGradient id="ballGrad" cx="30%" cy="30%">
