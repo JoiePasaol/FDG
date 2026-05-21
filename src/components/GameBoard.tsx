@@ -245,13 +245,13 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         >
           <defs>
             <radialGradient id="ballGrad" cx="30%" cy="30%">
-              <stop offset="0%" stopColor="oklch(0.978 0.002 247)" />
-              <stop offset="60%" stopColor="oklch(0.7 0.2 28)" />
-              <stop offset="100%" stopColor="oklch(0.34 0.14 28)" />
+              <stop offset="0%" stopColor="oklch(1 0 0)" />
+              <stop offset="70%" stopColor="oklch(0.96 0.02 220)" />
+              <stop offset="100%" stopColor="oklch(0.82 0.08 220)" />
             </radialGradient>
             <radialGradient id="pinGrad" cx="35%" cy="35%">
               <stop offset="0%" stopColor="oklch(0.978 0.002 247)" />
-              <stop offset="100%" stopColor="oklch(0.554 0.224 28)" />
+              <stop offset="100%" stopColor="oklch(0.78 0.14 215)" />
             </radialGradient>
             <filter id="ballGlow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="b" />
