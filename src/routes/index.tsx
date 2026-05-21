@@ -199,6 +199,13 @@ function Index() {
           >
             {muted ? "🔇 SFX off" : "🔊 SFX on"}
           </button>
+          <button
+            onClick={toggleMusic}
+            className="px-4 py-2 rounded-full text-xs font-semibold border border-border bg-secondary/40 backdrop-blur hover:bg-secondary/70 transition-colors"
+            aria-label={musicOn ? "Turn music off" : "Turn music on"}
+          >
+            {musicOn ? "🎵 Music: On" : "🎵 Music: Off"}
+          </button>
         </div>
       </header>
 
