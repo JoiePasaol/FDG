@@ -33,6 +33,7 @@ function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [musicOn, setMusicOn] = useState(true);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -43,9 +44,17 @@ function Index() {
     });
   }, []);
 
+  const toggleMusic = useCallback(() => {
+    setMusicOn((on) => {
+      if (on) music.stop();
+      else music.play();
+      return !on;
+    });
+  }, []);
+
   useEffect(() => {
     const start = () => {
-      music.play();
+      if (musicOn) music.play();
       window.removeEventListener("pointerdown", start);
       window.removeEventListener("keydown", start);
     };
@@ -56,6 +65,7 @@ function Index() {
       window.removeEventListener("keydown", start);
       music.stop();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 
