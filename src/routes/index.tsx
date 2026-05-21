@@ -43,22 +43,6 @@ function Index() {
     });
   }, []);
 
-  const toggleMusic = useCallback(() => {
-    setMusicOn((on) => {
-      if (on) {
-        music.stop();
-        return false;
-      }
-      music.setVolume(musicVolume / 100);
-      music.play();
-      return true;
-    });
-  }, [musicVolume]);
-
-  const onVolumeChange = useCallback((v: number) => {
-    setMusicVolume(v);
-    music.setVolume(v / 100);
-  }, []);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
