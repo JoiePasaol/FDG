@@ -172,27 +172,6 @@ function Index() {
           >
             {muted ? "🔇 SFX off" : "🔊 SFX on"}
           </button>
-          <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-secondary/40 backdrop-blur">
-            <button
-              onClick={toggleMusic}
-              className="text-xs font-semibold hover:opacity-80 transition-opacity"
-              aria-label={musicOn ? "Turn music off" : "Turn music on"}
-            >
-              {musicOn ? "🎵 Music: On" : "🎵 Music: Off"}
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={musicVolume}
-              onChange={(e) => onVolumeChange(Number(e.target.value))}
-              aria-label="Music volume"
-              className="w-24 accent-primary cursor-pointer"
-            />
-            <span className="text-[10px] text-muted-foreground w-7 text-right tabular-nums">
-              {musicVolume}
-            </span>
-          </div>
         </div>
       </header>
 
