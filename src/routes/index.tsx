@@ -33,6 +33,7 @@ function Index() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [musicOn, setMusicOn] = useState(true);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -43,9 +44,17 @@ function Index() {
     });
   }, []);
 
+  const toggleMusic = useCallback(() => {
+    setMusicOn((on) => {
+      if (on) music.stop();
+      else music.play();
+      return !on;
+    });
+  }, []);
+
   useEffect(() => {
     const start = () => {
-      music.play();
+      if (musicOn) music.play();
       window.removeEventListener("pointerdown", start);
       window.removeEventListener("keydown", start);
     };
@@ -56,6 +65,7 @@ function Index() {
       window.removeEventListener("keydown", start);
       music.stop();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 
@@ -188,6 +198,13 @@ function Index() {
             aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
           >
             {muted ? "🔇 SFX off" : "🔊 SFX on"}
+          </button>
+          <button
+            onClick={toggleMusic}
+            className="px-4 py-2 rounded-full text-xs font-semibold border border-border bg-secondary/40 backdrop-blur hover:bg-secondary/70 transition-colors"
+            aria-label={musicOn ? "Turn music off" : "Turn music on"}
+          >
+            {musicOn ? "🎵 Music: On" : "🎵 Music: Off"}
           </button>
         </div>
       </header>
