@@ -16,13 +16,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Add players, drop the ball, answer or pass questions. Each player has 3 lives in this mystical pachinko game.",
+          "Add players, shuffle to pick who plays next, then drop the ball and answer the question fate gives you.",
       },
       { property: "og:title", content: "Mystic Drop — Pachinko Fortune Game" },
       {
         property: "og:description",
         content:
-          "A modern, mystical pachinko-style fortune game with players, lives, and meaningful questions.",
+          "A modern, mystical pachinko-style fortune game. Shuffle to choose a player, drop the ball, and answer.",
       },
     ],
   }),
@@ -34,6 +34,9 @@ function Index() {
   const [currentPlayerId, setCurrentPlayerId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [musicOn, setMusicOn] = useState(true);
+  const [shufflingId, setShufflingId] = useState<string | null>(null);
+  const [isShuffling, setIsShuffling] = useState(false);
+  const shuffleTimers = useRef<number[]>([]);
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -68,9 +71,6 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
-
-
   const [modalOpen, setModalOpen] = useState(false);
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [question, setQuestion] = useState<string | null>(null);
@@ -103,6 +103,10 @@ function Index() {
   }, []);
 
   const resetAll = useCallback(() => {
+    shuffleTimers.current.forEach((t) => clearTimeout(t));
+    shuffleTimers.current = [];
+    setIsShuffling(false);
+    setShufflingId(null);
     setPlayers([]);
     setCurrentPlayerId(null);
     seenRef.current = {
@@ -113,25 +117,49 @@ function Index() {
     };
   }, []);
 
-  const advanceTurn = useCallback((justPlayedId: string | null) => {
-    setPlayers((prev) => {
-      const alive = prev.filter((p) => p.lives > 0 || p.id === justPlayedId);
-      if (alive.length === 0) {
-        setCurrentPlayerId(null);
-        return prev;
-      }
-      const idx = prev.findIndex((p) => p.id === justPlayedId);
-      // Find next alive player after current
-      for (let i = 1; i <= prev.length; i++) {
-        const next = prev[(idx + i) % prev.length];
-        if (next.lives > 0) {
-          setCurrentPlayerId(next.id);
-          return prev;
-        }
-      }
-      setCurrentPlayerId(null);
-      return prev;
-    });
+  const shufflePlayer = useCallback(() => {
+    const eligible = players.filter((p) => !p.answered);
+    if (eligible.length < 2 || isShuffling) return;
+    sfx.prime();
+    setIsShuffling(true);
+
+    // Build a thrill sequence: many quick ticks, slowing down
+    const totalTicks = 22;
+    let delay = 0;
+    let interval = 60;
+    let lastIdx = -1;
+    for (let i = 0; i < totalTicks; i++) {
+      delay += interval;
+      interval += 18; // ease-out, slowing down
+      const t = window.setTimeout(() => {
+        let idx = Math.floor(Math.random() * eligible.length);
+        if (eligible.length > 1 && idx === lastIdx) idx = (idx + 1) % eligible.length;
+        lastIdx = idx;
+        setShufflingId(eligible[idx].id);
+        sfx.shuffleTick();
+      }, delay);
+      shuffleTimers.current.push(t);
+    }
+
+    // Final pick
+    const finalT = window.setTimeout(() => {
+      const pick = eligible[Math.floor(Math.random() * eligible.length)];
+      setShufflingId(null);
+      setCurrentPlayerId(pick.id);
+      setIsShuffling(false);
+      sfx.shufflePick();
+      shuffleTimers.current = [];
+    }, delay + interval + 200);
+    shuffleTimers.current.push(finalT);
+  }, [players, isShuffling]);
+
+  useEffect(() => () => {
+    shuffleTimers.current.forEach((t) => clearTimeout(t));
+  }, []);
+
+  const advanceTurn = useCallback(() => {
+    // After answering, the player is marked answered — clear current selection.
+    setCurrentPlayerId(null);
   }, []);
 
   const handleLand = useCallback((cat: CategoryId) => {
@@ -150,32 +178,18 @@ function Index() {
     const pid = currentPlayerId;
     if (pid) {
       setPlayers((prev) =>
-        prev.map((p) => (p.id === pid ? { ...p, answered: p.answered + 1 } : p)),
+        prev.map((p) => (p.id === pid ? { ...p, answered: true } : p)),
       );
     }
     setModalOpen(false);
-    advanceTurn(pid);
-  }, [currentPlayerId, advanceTurn]);
-
-  const handlePass = useCallback(() => {
-    const pid = currentPlayerId;
-    if (pid) {
-      setPlayers((prev) =>
-        prev.map((p) =>
-          p.id === pid
-            ? { ...p, lives: Math.max(0, p.lives - 1), passed: p.passed + 1 }
-            : p,
-        ),
-      );
-    }
-    setModalOpen(false);
-    advanceTurn(pid);
+    advanceTurn();
   }, [currentPlayerId, advanceTurn]);
 
   const handleClose = useCallback(() => {
-    // Closing without choosing = treat as answered (no penalty)
     handleAnswer();
   }, [handleAnswer]);
+
+  const playerIsDone = currentPlayer ? currentPlayer.answered : false;
 
   return (
     <main className="min-h-screen w-full flex flex-col items-center justify-start py-8 px-4 sm:py-12 relative">
@@ -189,7 +203,7 @@ function Index() {
           Mystic Drop
         </h1>
         <p className="text-muted-foreground max-w-md mx-auto text-sm sm:text-base">
-          Add players, pull the lever, and let fate ask. Each player has 3 lives — pass to skip a question.
+          Add players, shuffle to pick who plays, then pull the lever. Each player answers once.
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -213,13 +227,17 @@ function Index() {
         <GameBoard
           onLand={handleLand}
           isOpen={modalOpen}
-          disabled={!currentPlayer || currentPlayer.lives <= 0}
+          disabled={!currentPlayer || playerIsDone || isShuffling}
           disabledLabel={
             players.length === 0
               ? "Add a player first"
-              : !currentPlayer
-                ? "Select a player"
-                : "No lives left"
+              : isShuffling
+                ? "Shuffling…"
+                : !currentPlayer
+                  ? "Shuffle to pick"
+                  : playerIsDone
+                    ? "Already answered"
+                    : undefined
           }
         />
 
@@ -227,10 +245,13 @@ function Index() {
           <PlayersPanel
             players={players}
             currentPlayerId={currentPlayerId}
+            shufflingId={shufflingId}
+            isShuffling={isShuffling}
             onAdd={addPlayer}
             onRemove={removePlayer}
             onSelect={selectPlayer}
             onReset={resetAll}
+            onShuffle={shufflePlayer}
           />
         </aside>
       </div>
@@ -245,7 +266,7 @@ function Index() {
         question={question}
         player={currentPlayer}
         onAnswer={handleAnswer}
-        onPass={handlePass}
+        onPass={handleAnswer}
         onClose={handleClose}
       />
     </main>

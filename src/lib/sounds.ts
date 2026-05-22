@@ -92,6 +92,13 @@ export const sfx = {
   pass() {
     tone({ freq: 320, endFreq: 140, duration: 0.35, type: "sawtooth", volume: 0.16 });
   },
+  shuffleTick() {
+    tone({ freq: 1200, endFreq: 1600, duration: 0.04, type: "square", volume: 0.07 });
+  },
+  shufflePick() {
+    tone({ freq: 660, endFreq: 1320, duration: 0.2, type: "triangle", volume: 0.18 });
+    tone({ freq: 990, duration: 0.25, type: "sine", volume: 0.14, delay: 0.08 });
+  },
   gameOver() {
     tone({ freq: 440, endFreq: 110, duration: 0.6, type: "sawtooth", volume: 0.2 });
   },
