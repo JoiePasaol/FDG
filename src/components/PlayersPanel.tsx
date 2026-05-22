@@ -4,21 +4,25 @@ import type { Player } from "@/lib/players";
 interface PlayersPanelProps {
   players: Player[];
   currentPlayerId: string | null;
+  shufflingId?: string | null;
+  isShuffling?: boolean;
   onAdd: (name: string) => void;
   onRemove: (id: string) => void;
   onSelect: (id: string) => void;
   onReset: () => void;
+  onShuffle: () => void;
 }
-
-const MAX_LIVES = 3;
 
 export function PlayersPanel({
   players,
   currentPlayerId,
+  shufflingId,
+  isShuffling,
   onAdd,
   onRemove,
   onSelect,
   onReset,
+  onShuffle,
 }: PlayersPanelProps) {
   const [name, setName] = useState("");
 
@@ -29,6 +33,8 @@ export function PlayersPanel({
     onAdd(trimmed);
     setName("");
   };
+
+  const eligibleCount = players.filter((p) => !p.answered).length;
 
   return (
     <div className="w-full max-w-[480px] glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
@@ -72,32 +78,59 @@ export function PlayersPanel({
         </button>
       </form>
 
+      {players.length >= 2 && (
+        <button
+          onClick={onShuffle}
+          disabled={isShuffling || eligibleCount < 2}
+          className="w-full px-5 py-2.5 rounded-full font-semibold text-sm text-primary-foreground
+                     transition-transform hover:scale-[1.02] active:scale-95
+                     disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+          style={{
+            background: "var(--gradient-primary)",
+            boxShadow: "var(--shadow-glow-primary)",
+          }}
+        >
+          {isShuffling ? "🎲 Shuffling…" : "🎲 Random Player"}
+        </button>
+      )}
+
       {players.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground py-2">
-          Add a player to start. Each player gets {MAX_LIVES} lives — answer the question or use a life to pass.
+          Add players to start. Tap 🎲 Random Player to let fate choose who plays next.
         </p>
       ) : (
         <ul className="space-y-2">
           {players.map((p) => {
             const isActive = p.id === currentPlayerId;
-            const isOut = p.lives <= 0;
+            const isShuffleHighlight = p.id === shufflingId;
+            const isOut = p.answered;
             return (
               <li
                 key={p.id}
-                className="flex items-center gap-3 p-3 rounded-xl border transition-all"
+                className="flex items-center gap-3 p-3 rounded-xl border-2 transition-all"
                 style={{
-                  borderColor: isActive
-                    ? "color-mix(in oklab, var(--primary) 70%, transparent)"
-                    : "var(--border)",
-                  background: isActive
-                    ? "color-mix(in oklab, var(--primary) 12%, transparent)"
-                    : "color-mix(in oklab, var(--secondary) 30%, transparent)",
+                  borderColor: isShuffleHighlight
+                    ? "oklch(0.85 0.2 90)"
+                    : isActive
+                      ? "color-mix(in oklab, var(--primary) 80%, transparent)"
+                      : "var(--border)",
+                  background: isShuffleHighlight
+                    ? "color-mix(in oklab, oklch(0.85 0.2 90) 18%, transparent)"
+                    : isActive
+                      ? "color-mix(in oklab, var(--primary) 12%, transparent)"
+                      : "color-mix(in oklab, var(--secondary) 30%, transparent)",
                   opacity: isOut ? 0.5 : 1,
+                  boxShadow: isShuffleHighlight
+                    ? "0 0 24px oklch(0.85 0.2 90 / 0.7)"
+                    : isActive
+                      ? "0 0 16px color-mix(in oklab, var(--primary) 50%, transparent)"
+                      : "none",
+                  transform: isShuffleHighlight ? "scale(1.03)" : "scale(1)",
                 }}
               >
                 <button
-                  onClick={() => !isOut && onSelect(p.id)}
-                  disabled={isOut}
+                  onClick={() => !isOut && !isShuffling && onSelect(p.id)}
+                  disabled={isOut || isShuffling}
                   className="flex-1 text-left flex items-center gap-3 disabled:cursor-not-allowed"
                 >
                   <div
@@ -109,39 +142,23 @@ export function PlayersPanel({
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm text-foreground truncate">
                       {p.name}
-                      {isActive && (
+                      {isActive && !isOut && (
                         <span className="ml-2 text-[10px] uppercase tracking-widest text-primary">
                           • playing
                         </span>
                       )}
                       {isOut && (
-                        <span className="ml-2 text-[10px] uppercase tracking-widest text-destructive">
-                          • out
+                        <span className="ml-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+                          • answered
                         </span>
                       )}
                     </p>
-                    <div className="flex items-center gap-1 mt-1">
-                      {Array.from({ length: MAX_LIVES }).map((_, i) => (
-                        <span
-                          key={i}
-                          className="text-sm transition-all"
-                          style={{
-                            filter: i < p.lives ? "none" : "grayscale(1) opacity(0.3)",
-                          }}
-                        >
-                          ❤️
-                        </span>
-                      ))}
-                      <span className="text-xs text-muted-foreground ml-2">
-                        {p.answered} answered
-                        {p.passed > 0 && ` · ${p.passed} passed`}
-                      </span>
-                    </div>
                   </div>
                 </button>
                 <button
                   onClick={() => onRemove(p.id)}
-                  className="text-muted-foreground hover:text-destructive transition-colors text-lg leading-none px-2"
+                  disabled={isShuffling}
+                  className="text-muted-foreground hover:text-destructive transition-colors text-lg leading-none px-2 disabled:opacity-30"
                   aria-label={`Remove ${p.name}`}
                 >
                   ×

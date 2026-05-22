@@ -19,7 +19,6 @@ export function QuestionModal({
   player,
   open,
   onAnswer,
-  onPass,
   onClose,
 }: QuestionModalProps) {
   useEffect(() => {
@@ -28,8 +27,6 @@ export function QuestionModal({
 
   if (!open || !category || !question) return null;
   const cat = CATEGORIES[category];
-  const canPass = player ? player.lives > 0 : false;
-  const livesAfterPass = player ? Math.max(0, player.lives - 1) : 0;
 
   return (
     <div
@@ -63,16 +60,6 @@ export function QuestionModal({
           <div className="flex items-center justify-center gap-2 mb-3 text-sm">
             <span className="text-muted-foreground">Now playing:</span>
             <span className="font-display font-semibold text-foreground">{player.name}</span>
-            <span className="ml-1">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <span
-                  key={i}
-                  style={{ filter: i < player.lives ? "none" : "grayscale(1) opacity(0.3)" }}
-                >
-                  ❤️
-                </span>
-              ))}
-            </span>
           </div>
         )}
 
@@ -98,10 +85,10 @@ export function QuestionModal({
           {question}
         </h2>
 
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+        <div className="flex justify-center">
           <button
             onClick={() => { sfx.answer(); onAnswer(); }}
-            className="px-6 py-3 rounded-full font-semibold text-primary-foreground
+            className="px-8 py-3 rounded-full font-semibold text-primary-foreground
                        transition-transform duration-200 hover:scale-105 active:scale-95"
             style={{
               background: "var(--gradient-primary)",
@@ -110,23 +97,7 @@ export function QuestionModal({
           >
             ✨ Answer it
           </button>
-          <button
-            onClick={() => { sfx.pass(); onPass(); }}
-            disabled={!canPass}
-            className="px-6 py-3 rounded-full font-semibold text-foreground
-                       border border-border bg-secondary/40 backdrop-blur
-                       transition-colors duration-200 hover:bg-secondary/70
-                       disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            ⏭ Pass {player && `(−1 ❤️ → ${livesAfterPass})`}
-          </button>
         </div>
-
-        {player && player.lives === 0 && (
-          <p className="mt-4 text-xs text-destructive">
-            No lives left — you'll have to answer this one!
-          </p>
-        )}
       </div>
     </div>
   );
