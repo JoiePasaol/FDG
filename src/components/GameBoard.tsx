@@ -191,47 +191,32 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
     };
   }, [onLand]);
 
+  const isDropping = !!ball || leverPulled;
+
   return (
     <div className="flex flex-col items-center gap-6 w-full">
-      {/* Lever */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={drop}
-          disabled={!!ball || isOpen || disabled}
-          title={disabled && disabledLabel ? disabledLabel : undefined}
-          className="group relative px-8 py-4 rounded-full font-display font-semibold text-lg
-                     text-primary-foreground
-                     transition-[transform,box-shadow] duration-300
-                     hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed
-                     disabled:hover:scale-100"
-          style={{
-            background: "var(--gradient-primary)",
-            boxShadow: "var(--shadow-glow-primary)",
-          }}
-        >
-          <span className="relative z-10 flex items-center gap-2">
-            <span
-              className="inline-block transition-transform duration-300"
-              style={{
-                transform: leverPulled ? "translateY(4px) rotate(-12deg)" : "translateY(0) rotate(0)",
-              }}
-            >
-              🎰
-            </span>
-            {ball
-              ? "Falling..."
-              : disabled && disabledLabel
-                ? disabledLabel
-                : "Pull the Lever"}
-          </span>
-          <span
-            className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-            style={{
-              background: "linear-gradient(135deg, oklch(1 0 0 / 0.2), transparent)",
+      {/* Lever switch — fixed bottom-right corner */}
+      <div
+        className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2"
+        title={disabled && disabledLabel ? disabledLabel : ball ? "Falling..." : "Pull to drop"}
+      >
+        <label className="lever-switch" aria-label="Pull the lever">
+          <input
+            type="checkbox"
+            className="chk"
+            checked={isDropping}
+            disabled={!!ball || isOpen || disabled}
+            onChange={(e) => {
+              if (e.target.checked) drop();
             }}
           />
-        </button>
+          <span className="slider" />
+        </label>
+        <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
+          {ball ? "Falling" : disabled && disabledLabel ? disabledLabel : "Pull"}
+        </span>
       </div>
+
 
       {/* Board */}
       <div
