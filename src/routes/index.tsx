@@ -122,40 +122,52 @@ function Index() {
   }, []);
 
   const shufflePlayer = useCallback(() => {
-    const eligible = players.filter((p) => !p.answered);
-    if (eligible.length < 2 || isShuffling) return;
-    sfx.prime();
-    setIsShuffling(true);
+  const eligible = players.filter((p) => !p.answered);
+  if (eligible.length < 2 || isShuffling) return;
+  sfx.prime();
+  setIsShuffling(true);
 
-    const totalTicks = 22;
-    let delay = 0;
-    let interval = 60;
-    let lastIdx = -1;
-    for (let i = 0; i < totalTicks; i++) {
-      delay += interval;
-      interval += 18;
-      const t = window.setTimeout(() => {
-        let idx = Math.floor(Math.random() * eligible.length);
-        if (eligible.length > 1 && idx === lastIdx) idx = (idx + 1) % eligible.length;
-        lastIdx = idx;
-        setShufflingId(eligible[idx].id);
-        sfx.shuffleTick();
-      }, delay);
-      shuffleTimers.current.push(t);
-    }
+  // Pick the winner ONCE upfront
+  const pick = eligible[Math.floor(Math.random() * eligible.length)];
 
-    // ↓ FIX: after final pick, find the full player object and trigger reveal
-    const finalT = window.setTimeout(() => {
-      const pick = eligible[Math.floor(Math.random() * eligible.length)];
-      setShufflingId(null);
-      setCurrentPlayerId(pick.id);
-      setIsShuffling(false);
-      sfx.shufflePick();
-      setRevealPlayer(pick); // ← show the reveal overlay
-      shuffleTimers.current = [];
-    }, delay + interval + 200);
-    shuffleTimers.current.push(finalT);
-  }, [players, isShuffling]);
+  const totalTicks = 22;
+  let delay = 0;
+  let interval = 60;
+  let lastIdx = -1;
+
+  for (let i = 0; i < totalTicks - 1; i++) {
+    delay += interval;
+    interval += 18;
+    const t = window.setTimeout(() => {
+      let idx = Math.floor(Math.random() * eligible.length);
+      if (eligible.length > 1 && idx === lastIdx) idx = (idx + 1) % eligible.length;
+      lastIdx = idx;
+      setShufflingId(eligible[idx].id);
+      sfx.shuffleTick();
+    }, delay);
+    shuffleTimers.current.push(t);
+  }
+
+  // Final tick lands on the winner
+  delay += interval;
+  interval += 18;
+  const lastTickT = window.setTimeout(() => {
+    setShufflingId(pick.id); 
+    sfx.shuffleTick();
+  }, delay);
+  shuffleTimers.current.push(lastTickT);
+
+  // Reveal uses the same pick
+  const finalT = window.setTimeout(() => {
+    setShufflingId(null);
+    setCurrentPlayerId(pick.id);
+    setIsShuffling(false);
+    sfx.shufflePick();
+    setRevealPlayer(pick);
+    shuffleTimers.current = [];
+  }, delay + 200);
+  shuffleTimers.current.push(finalT);
+}, [players, isShuffling]);
 
   useEffect(() => () => {
     shuffleTimers.current.forEach((t) => clearTimeout(t));
