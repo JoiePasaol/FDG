@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import type { Player } from "@/lib/players";
 import { sfx } from "@/lib/sounds";
@@ -13,6 +13,28 @@ interface QuestionModalProps {
   onClose: () => void;
 }
 
+// ── tiny TTS helper ──────────────────────────────────────────────────────────
+function speakQuestion(text: string) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel(); // stop any previous speech
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.92;   // slightly slower = more dramatic
+  utter.pitch = 1.05;
+  utter.volume = 1;
+
+  // Prefer a good English voice if available
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(
+    (v) =>
+      v.lang.startsWith("en") &&
+      (v.name.includes("Google") || v.name.includes("Samantha") || v.name.includes("Daniel"))
+  );
+  if (preferred) utter.voice = preferred;
+
+  window.speechSynthesis.speak(utter);
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 export function QuestionModal({
   category,
   question,
@@ -21,9 +43,38 @@ export function QuestionModal({
   onAnswer,
   onClose,
 }: QuestionModalProps) {
+  const spokenKey = useRef<string | null>(null); // prevent double-speak in StrictMode
+
   useEffect(() => {
-    if (open && category && question) sfx.celebrate();
+    if (open && category && question) {
+      sfx.celebrate();
+
+      // Only speak once per unique question
+      const key = `${category}::${question}`;
+      if (spokenKey.current !== key) {
+        spokenKey.current = key;
+
+        // Voices may not be loaded yet on first render — wait for them
+        const doSpeak = () => speakQuestion(question);
+        if (window.speechSynthesis.getVoices().length > 0) {
+          doSpeak();
+        } else {
+          window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.onvoiceschanged = null;
+            doSpeak();
+          };
+        }
+      }
+    }
+
+    // Stop speech when modal closes
+    return () => {
+      if (!open) window.speechSynthesis?.cancel();
+    };
   }, [open, category, question]);
+
+  // Also stop on unmount
+  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
 
   if (!open || !category || !question) return null;
   const cat = CATEGORIES[category];
@@ -70,8 +121,7 @@ export function QuestionModal({
             boxShadow: `0 0 40px ${cat.color}, inset 0 2px 10px oklch(1 0 0 / 0.3)`,
             animation: "float 4s ease-in-out infinite",
           }}
-        >
-        </div>
+        />
 
         <p
           className="uppercase tracking-[0.3em] text-xs font-semibold mb-3"
@@ -85,18 +135,18 @@ export function QuestionModal({
         </h2>
 
         <div className="flex justify-center">
-          <button
-            onClick={() => { sfx.answer(); onAnswer(); }}
-            className="px-8 py-3 rounded-full font-semibold text-primary-foreground
-                       transition-transform duration-200 hover:scale-105 active:scale-95"
-            style={{
-              background: "var(--gradient-primary)",
-              boxShadow: "var(--shadow-glow-primary)",
-            }}
-          >
-           Answer
-          </button>
-        </div>
+        <button
+          onClick={() => { sfx.answer(); onAnswer(); }}
+          className="px-8 py-3 rounded-full font-semibold text-primary-foreground
+                    transition-transform duration-200 hover:scale-105 active:scale-95"
+          style={{
+            background: "var(--gradient-primary)",
+            boxShadow: "var(--shadow-glow-primary)",
+          }}
+        >
+          Answer
+        </button>
+      </div>
       </div>
     </div>
   );
