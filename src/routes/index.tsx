@@ -167,34 +167,31 @@ function Index() {
   const advanceTurn = useCallback(() => {
     setCurrentPlayerId(null);
   }, []);
+const handleLand = useCallback((cat: CategoryId) => {
+  const pool = CATEGORIES[cat].questions;
+  const pid = currentPlayerId ?? "__global__";
 
-  const handleLand = useCallback((cat: CategoryId) => {
-    const pool = CATEGORIES[cat].questions;
-    const pid = currentPlayerId ?? "__global__";
+  if (!seenRef.current[pid]) {
+    seenRef.current[pid] = {
+      love: new Set(),
+      future: new Set(),
+      past: new Set(),
+      money: new Set(),
+    };
+  }
 
-    // Init seen sets for this player if needed
-    if (!seenRef.current[pid]) {
-      seenRef.current[pid] = {
-        love: new Set(),
-        future: new Set(),
-        past: new Set(),
-        money: new Set(),
-      };
-    }
+  const seen = seenRef.current[pid][cat];
+  const remaining = pool.filter((q) => !seen.has(q));
 
-    const seen = seenRef.current[pid][cat];
+if (remaining.length === 0) return;
 
-    // Reset if all questions exhausted for this player+category
-    if (seen.size >= pool.length) seen.clear();
+  const q = remaining[Math.floor(Math.random() * remaining.length)];
+  seen.add(q);
 
-    const remaining = pool.filter((q) => !seen.has(q));
-    const q = remaining[Math.floor(Math.random() * remaining.length)];
-    seen.add(q);
-
-    setCategory(cat);
-    setQuestion(q);
-    setModalOpen(true);
-  }, [currentPlayerId]);
+  setCategory(cat);
+  setQuestion(q);
+  setModalOpen(true);
+}, [currentPlayerId]);
 
   const handleAnswer = useCallback(() => {
     const pid = currentPlayerId;
