@@ -200,105 +200,104 @@ export function PlayerReveal({ player, onDone }: PlayerRevealProps) {
         onClick={onDone}
       >
         {/* Glow ring */}
-        <div
-          className="absolute rounded-full"
-          style={{
-            width: 520,
-            height: 520,
-            background:
-              "radial-gradient(circle, color-mix(in oklab, var(--primary) 40%, transparent) 0%, transparent 70%)",
-            transform: visible ? "scale(1)" : "scale(0.6)",
-            opacity: visible ? 1 : 0,
-            transition: "transform 600ms cubic-bezier(0.34,1.56,0.64,1), opacity 600ms ease",
-          }}
-        />
+<div
+  className="absolute rounded-full"
+  style={{
+    width: 680,
+    height: 680,
+    background:
+      "radial-gradient(circle, color-mix(in oklab, var(--primary) 40%, transparent) 0%, transparent 70%)",
+    transform: visible ? "scale(1)" : "scale(0.6)",
+    opacity: visible ? 1 : 0,
+    transition: "transform 600ms cubic-bezier(0.34,1.56,0.64,1), opacity 600ms ease",
+  }}
+/>
 
-        {/* Card */}
-        <div
-          className="relative flex flex-col items-center gap-8 rounded-3xl"
-          style={{
-            padding: "48px 56px",
-            background: "color-mix(in oklab, var(--background) 70%, transparent)",
-            border: "1px solid color-mix(in oklab, var(--primary) 40%, transparent)",
-            boxShadow:
-              "0 0 80px color-mix(in oklab, var(--primary) 35%, transparent), 0 32px 80px rgba(0,0,0,0.6)",
-            transform: visible ? "scale(1) translateY(0)" : "scale(0.75) translateY(32px)",
-            opacity: visible ? 1 : 0,
-            transition: "transform 600ms cubic-bezier(0.34,1.56,0.64,1), opacity 600ms ease",
-            minWidth: 360,
-            maxWidth: "90vw",
-          }}
-          onClick={(e) => e.stopPropagation()}
-        >
+{/* Card */}
+<div
+  className="relative flex flex-col items-center gap-8 rounded-3xl"
+  style={{
+    padding: "64px 72px",
+    background: "color-mix(in oklab, var(--background) 70%, transparent)",
+    border: "1px solid color-mix(in oklab, var(--primary) 40%, transparent)",
+    boxShadow:
+      "0 0 80px color-mix(in oklab, var(--primary) 35%, transparent), 0 32px 80px rgba(0,0,0,0.6)",
+    transform: visible ? "scale(1) translateY(0)" : "scale(0.75) translateY(32px)",
+    opacity: visible ? 1 : 0,
+    transition: "transform 600ms cubic-bezier(0.34,1.56,0.64,1), opacity 600ms ease",
+    minWidth: 480,
+    maxWidth: "90vw",
+  }}
+  onClick={(e) => e.stopPropagation()}
+>
+  {/* Avatar */}
+  <div
+    className="relative rounded-full overflow-hidden flex items-center justify-center font-display font-bold text-primary-foreground"
+    style={{
+      width: 260,
+      height: 260,
+      fontSize: 96,
+      background: player.image ? undefined : "var(--gradient-primary)",
+      boxShadow:
+        "0 0 0 5px color-mix(in oklab, var(--primary) 50%, transparent), 0 0 48px color-mix(in oklab, var(--primary) 45%, transparent)",
+      transform: visible ? "scale(1)" : "scale(0.5)",
+      opacity: visible ? 1 : 0,
+      transition:
+        "transform 650ms 80ms cubic-bezier(0.34,1.56,0.64,1), opacity 400ms 80ms ease",
+    }}
+  >
+    {player.image ? (
+      <img src={player.image} alt={player.name} className="w-full h-full object-cover" />
+    ) : (
+      player.name.charAt(0).toUpperCase()
+    )}
+  </div>
 
-          {/* Avatar */}
-          <div
-            className="relative rounded-full overflow-hidden flex items-center justify-center font-display font-bold text-primary-foreground"
-            style={{
-              width: 200,
-              height: 200,
-              fontSize: 72,
-              background: player.image ? undefined : "var(--gradient-primary)",
-              boxShadow:
-                "0 0 0 5px color-mix(in oklab, var(--primary) 50%, transparent), 0 0 48px color-mix(in oklab, var(--primary) 45%, transparent)",
-              transform: visible ? "scale(1)" : "scale(0.5)",
-              opacity: visible ? 1 : 0,
-              transition:
-                "transform 650ms 80ms cubic-bezier(0.34,1.56,0.64,1), opacity 400ms 80ms ease",
-            }}
-          >
-            {player.image ? (
-              <img src={player.image} alt={player.name} className="w-full h-full object-cover" />
-            ) : (
-              player.name.charAt(0).toUpperCase()
-            )}
-          </div>
+  {/* Name */}
+  <div className="text-center space-y-2">
+    <p
+      className="uppercase tracking-[0.25em] font-semibold"
+      style={{
+        fontSize: 15,
+        color: "var(--primary)",
+        opacity: visible ? 1 : 0,
+        transition: "opacity 400ms 300ms ease",
+      }}
+    >
+      Selected Player
+    </p>
+    <h2
+      className="font-display font-bold text-foreground"
+      style={{
+        fontSize: 56,
+        lineHeight: 1.1,
+        transform: visible ? "translateY(0)" : "translateY(12px)",
+        opacity: visible ? 1 : 0,
+        transition:
+          "transform 500ms 250ms cubic-bezier(0.34,1.56,0.64,1), opacity 400ms 250ms ease",
+      }}
+    >
+      {player.name}
+    </h2>
+  </div>
 
-          {/* Name */}
-          <div className="text-center space-y-2">
-            <p
-              className="uppercase tracking-[0.25em] font-semibold"
-              style={{
-                fontSize: 13,
-                color: "var(--primary)",
-                opacity: visible ? 1 : 0,
-                transition: "opacity 400ms 300ms ease",
-              }}
-            >
-              Selected Player
-            </p>
-            <h2
-              className="font-display font-bold text-foreground"
-              style={{
-                fontSize: 42,
-                lineHeight: 1.1,
-                transform: visible ? "translateY(0)" : "translateY(12px)",
-                opacity: visible ? 1 : 0,
-                transition:
-                  "transform 500ms 250ms cubic-bezier(0.34,1.56,0.64,1), opacity 400ms 250ms ease",
-              }}
-            >
-              {player.name}
-            </h2>
-          </div>
+  {/* Countdown bar */}
+  <div
+    className="w-full rounded-full overflow-hidden"
+    style={{ height: 5, background: "var(--border)" }}
+  >
+    <div
+      style={{
+        height: "100%",
+        background: "var(--gradient-primary)",
+        width: phase === "hold" || phase === "exit" ? "0%" : "100%",
+        transition: phase === "hold" ? "width 5000ms linear" : "none",
+      }}
+    />
+  </div>
 
-          {/* Countdown bar */}
-          <div
-            className="w-full rounded-full overflow-hidden"
-            style={{ height: 4, background: "var(--border)" }}
-          >
-            <div
-              style={{
-                height: "100%",
-                background: "var(--gradient-primary)",
-                width: phase === "hold" || phase === "exit" ? "0%" : "100%",
-                transition: phase === "hold" ? "width 5000ms linear" : "none",
-              }}
-            />
-          </div>
-
-          <p className="text-sm text-muted-foreground">Tap anywhere to dismiss</p>
-        </div>
+  <p className="text-sm text-muted-foreground">Tap anywhere to dismiss</p>
+</div>
       </div>
     </>
   );

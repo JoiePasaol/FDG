@@ -101,9 +101,11 @@ function Index() {
     setCurrentPlayerId((prev) => (prev === id ? null : prev));
   }, []);
 
-  const selectPlayer = useCallback((id: string) => {
+    const selectPlayer = useCallback((id: string) => {
     setCurrentPlayerId(id);
-  }, []);
+    const player = players.find((p) => p.id === id) ?? null;
+    setRevealPlayer(player);
+  }, [players]);
 
   const resetAll = useCallback(() => {
     shuffleTimers.current.forEach((t) => clearTimeout(t));
@@ -157,6 +159,7 @@ function Index() {
   }, delay);
   shuffleTimers.current.push(lastTickT);
 
+  
   // Reveal uses the same pick
   const finalT = window.setTimeout(() => {
     setShufflingId(null);
@@ -176,6 +179,8 @@ function Index() {
   const advanceTurn = useCallback(() => {
     setCurrentPlayerId(null);
   }, []);
+
+  
 
   const handleLand = useCallback((cat: CategoryId) => {
     const pool = CATEGORIES[cat].questions;
