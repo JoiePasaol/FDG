@@ -4,6 +4,7 @@ import { GameBoard } from "@/components/GameBoard";
 import { Starfield } from "@/components/Starfield";
 import { QuestionModal } from "@/components/QuestionModal";
 import { PlayersPanel } from "@/components/PlayersPanel";
+import { PlayerReveal } from "@/components/PlayerReveal";
 import { CATEGORIES, type CategoryId } from "@/lib/questions";
 import { createPlayer, type Player } from "@/lib/players";
 import { sfx } from "@/lib/sounds";
@@ -12,17 +13,17 @@ import { music } from "@/lib/music";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Mystic Drop — Pachinko Fortune Game" },
+      { title: "FDG" },
       {
         name: "description",
         content:
-          "Add players, shuffle to pick who plays next, then drop the ball and answer the question fate gives you.",
+          "  The ball doesn’t guess. It lands where you need to look. Love. Past. Future. Money. Who you were, what you want, what you fear, what you value",
       },
-      { property: "og:title", content: "Mystic Drop — Pachinko Fortune Game" },
+      { property: "og:title", content: "FDG" },
       {
         property: "og:description",
         content:
-          "A modern, mystical pachinko-style fortune game. Shuffle to choose a player, drop the ball, and answer.",
+          "  The ball doesn’t guess. It lands where you need to look. Love. Past. Future. Money. Who you were, what you want, what you fear, what you value",
       },
     ],
   }),
@@ -36,6 +37,7 @@ function Index() {
   const [musicOn, setMusicOn] = useState(true);
   const [shufflingId, setShufflingId] = useState<string | null>(null);
   const [isShuffling, setIsShuffling] = useState(false);
+  const [revealPlayer, setRevealPlayer] = useState<Player | null>(null); // ← NEW
   const shuffleTimers = useRef<number[]>([]);
 
   const toggleMute = useCallback(() => {
@@ -87,8 +89,9 @@ function Index() {
     [players, currentPlayerId],
   );
 
-  const addPlayer = useCallback((name: string) => {
-    const p = createPlayer(name);
+  // ↓ FIX: accept image and pass it to createPlayer
+  const addPlayer = useCallback((name: string, image?: string) => {
+    const p = createPlayer(name, image);
     setPlayers((prev) => [...prev, p]);
     setCurrentPlayerId((prev) => prev ?? p.id);
   }, []);
@@ -107,6 +110,7 @@ function Index() {
     shuffleTimers.current = [];
     setIsShuffling(false);
     setShufflingId(null);
+    setRevealPlayer(null);
     setPlayers([]);
     setCurrentPlayerId(null);
     seenRef.current = {
@@ -123,14 +127,13 @@ function Index() {
     sfx.prime();
     setIsShuffling(true);
 
-    // Build a thrill sequence: many quick ticks, slowing down
     const totalTicks = 22;
     let delay = 0;
     let interval = 60;
     let lastIdx = -1;
     for (let i = 0; i < totalTicks; i++) {
       delay += interval;
-      interval += 18; // ease-out, slowing down
+      interval += 18;
       const t = window.setTimeout(() => {
         let idx = Math.floor(Math.random() * eligible.length);
         if (eligible.length > 1 && idx === lastIdx) idx = (idx + 1) % eligible.length;
@@ -141,13 +144,14 @@ function Index() {
       shuffleTimers.current.push(t);
     }
 
-    // Final pick
+    // ↓ FIX: after final pick, find the full player object and trigger reveal
     const finalT = window.setTimeout(() => {
       const pick = eligible[Math.floor(Math.random() * eligible.length)];
       setShufflingId(null);
       setCurrentPlayerId(pick.id);
       setIsShuffling(false);
       sfx.shufflePick();
+      setRevealPlayer(pick); // ← show the reveal overlay
       shuffleTimers.current = [];
     }, delay + interval + 200);
     shuffleTimers.current.push(finalT);
@@ -158,7 +162,6 @@ function Index() {
   }, []);
 
   const advanceTurn = useCallback(() => {
-    // After answering, the player is marked answered — clear current selection.
     setCurrentPlayerId(null);
   }, []);
 
@@ -196,14 +199,15 @@ function Index() {
       <Starfield />
 
       <header className="text-center mb-6 sm:mb-8 relative z-10">
-        <p className="uppercase tracking-[0.4em] text-xs text-muted-foreground mb-2 font-semibold">
-          Pachinko · Fortune · Reflection
-        </p>
         <h1 className="font-display text-4xl sm:text-6xl font-bold text-gradient-primary mb-3">
-          Mystic Drop
+          F • D • G
         </h1>
         <p className="text-muted-foreground max-w-md mx-auto text-sm sm:text-base">
-          Add players, shuffle to pick who plays, then pull the lever. Each player answers once.
+         The ball land where you're meant to look.
+          Love. Past. Future. Money.
+          Your heart's truth, the ghost you honor, the dream you chase, and your real wealth.
+          Let it fall. Let fate choose.
+          Your question for today.
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -223,7 +227,7 @@ function Index() {
         </div>
       </header>
 
-      <div className="w-full max-w-6xl flex flex-col lg:flex-row lg:items-start justify-center gap-6 relative z-10">
+      <div className="w-full max-w-5xl flex flex-col lg:flex-row lg:items-start justify-center gap-6 relative z-10">
         <GameBoard
           onLand={handleLand}
           isOpen={modalOpen}
@@ -257,7 +261,7 @@ function Index() {
       </div>
 
       <footer className="mt-8 text-xs text-muted-foreground/70">
-        Made with ✨ — every drop is a new question
+        Made with - HOWE 2026
       </footer>
 
       <QuestionModal
@@ -268,6 +272,12 @@ function Index() {
         onAnswer={handleAnswer}
         onPass={handleAnswer}
         onClose={handleClose}
+      />
+
+      {/* ↓ Player reveal overlay — renders on top of everything */}
+      <PlayerReveal
+        player={revealPlayer}
+        onDone={() => setRevealPlayer(null)}
       />
     </main>
   );

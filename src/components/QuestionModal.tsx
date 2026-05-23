@@ -71,7 +71,6 @@ export function QuestionModal({
             animation: "float 4s ease-in-out infinite",
           }}
         >
-          {cat.emoji}
         </div>
 
         <p
@@ -95,7 +94,7 @@ export function QuestionModal({
               boxShadow: "var(--shadow-glow-primary)",
             }}
           >
-            ✨ Answer it
+           Answer
           </button>
         </div>
       </div>

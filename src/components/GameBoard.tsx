@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { CATEGORIES, CATEGORY_ORDER, type CategoryId } from "@/lib/questions";
 import { sfx } from "@/lib/sounds";
 
-// Board geometry (logical units - SVG viewBox)
 const BOARD_W = 480;
 const BOARD_H = 680;
 const PIN_RADIUS = 6;
@@ -17,7 +16,6 @@ interface Pin {
   y: number;
 }
 
-// Build a pyramid-ish grid of pins
 const PINS: Pin[] = (() => {
   const pins: Pin[] = [];
   const rows = 9;
@@ -36,12 +34,10 @@ const PINS: Pin[] = (() => {
   return pins;
 })();
 
-// 4 slots at the bottom = 4 categories
 const SLOT_COUNT = 4;
 const SLOT_HEIGHT = 90;
 const SLOT_Y = BOARD_H - SLOT_HEIGHT;
 const SLOT_WIDTH = BOARD_W / SLOT_COUNT;
-// dividers between slots
 const DIVIDERS = Array.from({ length: SLOT_COUNT - 1 }, (_, i) => (i + 1) * SLOT_WIDTH);
 
 interface BallState {
@@ -75,7 +71,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
     landedRef.current = false;
     setTimeout(() => setLeverPulled(false), 400);
 
-    // Slight horizontal randomness from the top
     const startX = BOARD_W / 2 + (Math.random() - 0.5) * 20;
     const newBall: BallState = {
       x: startX,
@@ -87,7 +82,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
     setBall(newBall);
   }, [isOpen, disabled]);
 
-  // physics loop
   useEffect(() => {
     const step = () => {
       const b = ballRef.current;
@@ -96,19 +90,13 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         return;
       }
 
-      // gravity
       b.vy += GRAVITY;
-      // friction (air)
       b.vx *= FRICTION;
-
-      // clamp velocity
       b.vx = Math.max(-MAX_VEL, Math.min(MAX_VEL, b.vx));
       b.vy = Math.max(-MAX_VEL, Math.min(MAX_VEL, b.vy));
-
       b.x += b.vx;
       b.y += b.vy;
 
-      // walls
       if (b.x - BALL_RADIUS < 4) {
         b.x = 4 + BALL_RADIUS;
         b.vx = -b.vx * RESTITUTION;
@@ -118,7 +106,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         b.vx = -b.vx * RESTITUTION;
       }
 
-      // pins collision
       for (const p of PINS) {
         const dx = b.x - p.x;
         const dy = b.y - p.y;
@@ -127,21 +114,17 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         if (dist < minDist && dist > 0) {
           const nx = dx / dist;
           const ny = dy / dist;
-          // separate
           const overlap = minDist - dist;
           b.x += nx * overlap;
           b.y += ny * overlap;
-          // reflect velocity
           const dot = b.vx * nx + b.vy * ny;
           b.vx = (b.vx - 2 * dot * nx) * RESTITUTION;
           b.vy = (b.vy - 2 * dot * ny) * RESTITUTION;
-          // tiny random nudge so it never gets stuck
           b.vx += (Math.random() - 0.5) * 0.4;
           sfx.pin();
         }
       }
 
-      // slot dividers (vertical walls in the funnel area)
       if (b.y > SLOT_Y - 30) {
         for (const dx of DIVIDERS) {
           const distX = b.x - dx;
@@ -152,7 +135,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         }
       }
 
-      // landed in slot?
       if (b.y > BOARD_H - 30 && !landedRef.current) {
         const slotIndex = Math.min(
           SLOT_COUNT - 1,
@@ -162,10 +144,8 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         landedRef.current = true;
         setActiveSlot(cat);
         sfx.land();
-        // small settle delay before opening modal
         setTimeout(() => {
           onLand(cat);
-          // remove ball after another beat so user sees it
           setTimeout(() => {
             ballRef.current = null;
             setBall(null);
@@ -174,13 +154,11 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
         }, 450);
       }
 
-      // floor safety
       if (b.y > BOARD_H + 40) {
         ballRef.current = null;
         setBall(null);
       }
 
-      // commit react state (lightweight - just position object)
       setBall({ ...b });
       rafRef.current = requestAnimationFrame(step);
     };
@@ -195,7 +173,7 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
 
   return (
     <div className="flex flex-col items-center gap-6 w-full">
-      {/* Lever switch — fixed bottom-right corner */}
+      {/* Lever */}
       <div
         className="fixed bottom-6 right-6 z-50 flex flex-col items-center gap-2"
         title={disabled && disabledLabel ? disabledLabel : ball ? "Falling..." : "Pull to drop"}
@@ -216,7 +194,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           {ball ? "Falling" : disabled && disabledLabel ? disabledLabel : "Pull"}
         </span>
       </div>
-
 
       {/* Board */}
       <div
@@ -254,7 +231,6 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
             </filter>
           </defs>
 
-
           {/* Pins */}
           {PINS.map((p, i) => (
             <g key={i} filter="url(#pinGlow)">
@@ -272,12 +248,12 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
               width="3"
               height={SLOT_HEIGHT + 20}
               rx="1.5"
-              fill="oklch(0.554 0.224 28 / 0.6)"
+              fill="oklch(0.97 0.01 230 / 0.6)"
             />
           ))}
 
-          {/* Slots */}
-          {CATEGORY_ORDER.map((catId, i) => {
+     
+           {CATEGORY_ORDER.map((catId, i) => {
             const cat = CATEGORIES[catId];
             const x = i * SLOT_WIDTH;
             const isActive = activeSlot === catId;
@@ -299,23 +275,17 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
                     transition: "all 0.3s ease",
                   }}
                 />
+                
                 <text
                   x={x + SLOT_WIDTH / 2}
-                  y={SLOT_Y + 38}
+                  y={SLOT_Y + SLOT_HEIGHT / 2 - 3}
                   textAnchor="middle"
-                  fontSize="26"
-                  style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))" }}
-                >
-                  {cat.emoji}
-                </text>
-                <text
-                  x={x + SLOT_WIDTH / 2}
-                  y={SLOT_Y + 64}
-                  textAnchor="middle"
-                  fontSize="13"
-                  fontWeight="600"
-                  fill="oklch(0.978 0.002 247)"
+                  dominantBaseline="middle"
+                  fontSize="15"
+                  fontWeight="700"
+                  fill={cat.color}
                   fontFamily="var(--font-display)"
+                  style={{ letterSpacing: "0.04em" }}
                 >
                   {cat.label}
                 </text>
@@ -326,25 +296,10 @@ export function GameBoard({ onLand, isOpen, disabled, disabledLabel }: GameBoard
           {/* Ball */}
           {ball && (
             <g filter="url(#ballGlow)">
-              <circle
-                cx={ball.x}
-                cy={ball.y}
-                r={BALL_RADIUS + 10}
-                fill="oklch(0.7 0.18 240 / 0.55)"
-              />
-              <circle
-                cx={ball.x}
-                cy={ball.y}
-                r={BALL_RADIUS + 5}
-                fill="oklch(0.85 0.15 230 / 0.7)"
-              />
+              <circle cx={ball.x} cy={ball.y} r={BALL_RADIUS + 10} fill="oklch(0.7 0.18 240 / 0.55)" />
+              <circle cx={ball.x} cy={ball.y} r={BALL_RADIUS + 5} fill="oklch(0.85 0.15 230 / 0.7)" />
               <circle cx={ball.x} cy={ball.y} r={BALL_RADIUS} fill="url(#ballGrad)" />
-              <circle
-                cx={ball.x - 3}
-                cy={ball.y - 3}
-                r={3}
-                fill="oklch(1 0 0 / 0.95)"
-              />
+              <circle cx={ball.x - 3} cy={ball.y - 3} r={3} fill="oklch(1 0 0 / 0.95)" />
             </g>
           )}
         </svg>
