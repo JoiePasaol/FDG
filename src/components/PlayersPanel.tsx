@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import type { Player } from "@/lib/players";
+import { sfx } from "@/lib/sounds"; 
 
 interface PlayersPanelProps {
   players: Player[];
@@ -40,10 +41,31 @@ export function PlayersPanel({
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
+    sfx.answer(); 
     onAdd(trimmed, previewImage ?? undefined);
     setName("");
     setPreviewImage(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleRemove = (id: string) => {
+    sfx.pass(); 
+    onRemove(id);
+  };
+
+  const handleSelect = (id: string) => {
+    sfx.pin(); 
+    onSelect(id);
+  };
+
+  const handleShuffle = () => {
+    sfx.shufflePick(); 
+    onShuffle();
+  };
+
+  const handleReset = () => {
+    sfx.gameOver(); 
+    onReset();
   };
 
   const eligibleCount = players.filter((p) => !p.answered).length;
@@ -56,7 +78,7 @@ export function PlayersPanel({
         </h2>
         {players.length > 0 && (
           <button
-            onClick={onReset}
+            onClick={handleReset} 
             className="text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
           >
             Reset all
@@ -67,7 +89,6 @@ export function PlayersPanel({
       {/* Add player form */}
       <form onSubmit={submit} className="space-y-2">
         <div className="flex gap-3 items-center">
-          {/* Avatar upload button */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -83,7 +104,6 @@ export function PlayersPanel({
             )}
           </button>
 
-          {/* Name input — flex-1 so it fills available space */}
           <input
             type="text"
             value={name}
@@ -95,7 +115,6 @@ export function PlayersPanel({
                        focus:outline-none focus:ring-2 focus:ring-primary/50 transition"
           />
 
-          {/* Add button — fixed width so it never squishes */}
           <button
             type="submit"
             disabled={!name.trim()}
@@ -111,7 +130,6 @@ export function PlayersPanel({
           </button>
         </div>
 
-        {/* Hidden file input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -120,7 +138,6 @@ export function PlayersPanel({
           onChange={handleImageChange}
         />
 
-        {/* Photo attached badge */}
         {previewImage && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground pl-14">
             <span className="text-green-400">✓ Photo attached</span>
@@ -140,7 +157,7 @@ export function PlayersPanel({
 
       {players.length >= 2 && (
         <button
-          onClick={onShuffle}
+          onClick={handleShuffle} 
           disabled={isShuffling || eligibleCount < 2}
           className="w-full px-5 py-4 rounded-full font-semibold text-sm text-primary-foreground
                      transition-transform hover:scale-[1.02] active:scale-95
@@ -153,89 +170,82 @@ export function PlayersPanel({
           {isShuffling ? "Shuffling…" : "Shuffle"}
         </button>
       )}
+
       {players.length === 0 ? (
         <p className="text-center text-sm text-muted-foreground py-2">
           Add players to start
         </p>
       ) : (
-        <ul className="space-y-2">
-          {players.map((p) => {
-            const isActive = p.id === currentPlayerId;
-            const isShuffleHighlight = p.id === shufflingId;
-            const isOut = p.answered;
-            return (
-              
-              <li
-                key={p.id}
-                className="flex items-center gap-3 p-3 rounded-xl border-2 transition-all"
-                style={{
-                  borderColor: isShuffleHighlight
-                    ? "oklch(46.932% 0.2657 289.988)"
-                    : isActive
-                      ? "color-mix(in oklab, var(--primary) 80%, transparent)"
-                      : "var(--border)",
-                  background: isShuffleHighlight
-                    ? "color-mix(in oklab, oklch(46.932% 0.2657 289.988) 18%, transparent)"
-                    : isActive
-                      ? "color-mix(in oklab, var(--primary) 12%, transparent)"
-                      : "color-mix(in oklab, var(--secondary) 30%, transparent)",
-                  opacity: isOut ? 0.5 : 1,
-                  boxShadow: isShuffleHighlight
-                    ? "0 0 24px oklch(46.932% 0.2657 289.988 / 0.5)"
-                    : isActive
-                      ? "0 0 16px color-mix(in oklab, var(--primary) 50%, transparent)"
-                      : "none",
-                  transform: isShuffleHighlight ? "scale(1.03)" : "scale(1)",
-                }}
-              >
-                <button
-                  onClick={() => !isOut && !isShuffling && onSelect(p.id)}
-                  disabled={isOut || isShuffling}
-                  className="flex-1 text-left flex items-center gap-3 disabled:cursor-not-allowed"
-                >
-                  {/* Avatar — photo or initial */}
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center font-display font-bold text-sm text-primary-foreground overflow-hidden flex-shrink-0"
-                    style={!p.image ? { background: "var(--gradient-primary)" } : undefined}
-                  >
-                    {p.image ? (
-                      <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
-                    ) : (
-                      p.name.charAt(0).toUpperCase()
-                    )}
-                  </div>
+      <ul className="space-y-2">
+  {players
+    .filter((p) => !p.answered) 
+    .map((p) => {
+      const isActive = p.id === currentPlayerId;
+      const isShuffleHighlight = p.id === shufflingId;
+      return (
+        <li
+          key={p.id}
+          className="flex items-center gap-3 p-3 rounded-xl border-2 transition-all"
+          style={{
+            borderColor: isShuffleHighlight
+              ? "oklch(46.932% 0.2657 289.988)"
+              : isActive
+                ? "color-mix(in oklab, var(--primary) 80%, transparent)"
+                : "var(--border)",
+            background: isShuffleHighlight
+              ? "color-mix(in oklab, oklch(46.932% 0.2657 289.988) 18%, transparent)"
+              : isActive
+                ? "color-mix(in oklab, var(--primary) 12%, transparent)"
+                : "color-mix(in oklab, var(--secondary) 30%, transparent)",
+            boxShadow: isShuffleHighlight
+              ? "0 0 24px oklch(46.932% 0.2657 289.988 / 0.5)"
+              : isActive
+                ? "0 0 16px color-mix(in oklab, var(--primary) 50%, transparent)"
+                : "none",
+            transform: isShuffleHighlight ? "scale(1.03)" : "scale(1)",
+          }}
+        >
+          <button
+            onClick={() => !isShuffling && handleSelect(p.id)}
+            disabled={isShuffling}
+            className="flex-1 text-left flex items-center gap-3 disabled:cursor-not-allowed"
+          >
+            <div
+              className="w-10 h-10 rounded-full flex items-center justify-center font-display font-bold text-sm text-primary-foreground overflow-hidden flex-shrink-0"
+              style={!p.image ? { background: "var(--gradient-primary)" } : undefined}
+            >
+              {p.image ? (
+                <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
+              ) : (
+                p.name.charAt(0).toUpperCase()
+              )}
+            </div>
 
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm text-foreground truncate">
-                      {p.name}
-                      {isActive && !isOut && (
-                        <span className="ml-2 text-[10px] uppercase tracking-widest text-primary">
-                          • playing
-                        </span>
-                      )}
-                      {isOut && (
-                        <span className="ml-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-                          • answered
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </button>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-sm text-foreground truncate">
+                {p.name}
+                {isActive && (
+                  <span className="ml-2 text-[10px] uppercase tracking-widest text-primary">
+                    • playing
+                  </span>
+                )}
+              </p>
+            </div>
+          </button>
 
-                <button
-                  onClick={() => onRemove(p.id)}
-                  disabled={isShuffling}
-                  className="text-muted-foreground hover:text-destructive transition-colors text-lg leading-none px-2 disabled:opacity-30"
-                  aria-label={`Remove ${p.name}`}
-                >
-                  ×
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+          <button
+            onClick={() => handleRemove(p.id)}
+            disabled={isShuffling}
+            className="text-muted-foreground hover:text-destructive transition-colors text-lg leading-none px-2 disabled:opacity-30"
+            aria-label={`Remove ${p.name}`}
+          >
+            ×
+          </button>
+        </li>
+      );
+    })}
+</ul>
       )}
-
     </div>
   );
 }

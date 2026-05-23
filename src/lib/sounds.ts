@@ -46,7 +46,7 @@ function tone({ freq, endFreq, duration = 0.18, type = "sine", volume = 0.18, de
   osc.stop(t0 + duration + 0.02);
 }
 
-/** shaped noise burst — used for claps, pops, sizzle */
+
 function noiseBurst(
   delay = 0,
   duration = 0.12,

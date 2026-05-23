@@ -17,13 +17,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "  The ball doesn’t guess. It lands where you need to look. Love. Past. Future. Money. Who you were, what you want, what you fear, what you value",
+          "  The ball doesn't guess. It lands where you need to look. Love. Past. Future. Money. Who you were, what you want, what you fear, what you value",
       },
       { property: "og:title", content: "FDG" },
       {
         property: "og:description",
         content:
-          "  The ball doesn’t guess. It lands where you need to look. Love. Past. Future. Money. Who you were, what you want, what you fear, what you value",
+          "  The ball doesn't guess. It lands where you need to look. Love. Past. Future. Money. Who you were, what you want, what you fear, what you value",
       },
     ],
   }),
@@ -37,8 +37,11 @@ function Index() {
   const [musicOn, setMusicOn] = useState(true);
   const [shufflingId, setShufflingId] = useState<string | null>(null);
   const [isShuffling, setIsShuffling] = useState(false);
-  const [revealPlayer, setRevealPlayer] = useState<Player | null>(null); // ← NEW
+  const [revealPlayer, setRevealPlayer] = useState<Player | null>(null);
   const shuffleTimers = useRef<number[]>([]);
+
+  // Per-player seen-question tracking
+  const seenRef = useRef<Record<string, Record<CategoryId, Set<string>>>>({});
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -77,19 +80,11 @@ function Index() {
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [question, setQuestion] = useState<string | null>(null);
 
-  const seenRef = useRef<Record<CategoryId, Set<string>>>({
-    love: new Set(),
-    future: new Set(),
-    past: new Set(),
-    money: new Set(),
-  });
-
   const currentPlayer = useMemo(
     () => players.find((p) => p.id === currentPlayerId) ?? null,
     [players, currentPlayerId],
   );
 
-  // ↓ FIX: accept image and pass it to createPlayer
   const addPlayer = useCallback((name: string, image?: string) => {
     const p = createPlayer(name, image);
     setPlayers((prev) => [...prev, p]);
@@ -99,9 +94,11 @@ function Index() {
   const removePlayer = useCallback((id: string) => {
     setPlayers((prev) => prev.filter((p) => p.id !== id));
     setCurrentPlayerId((prev) => (prev === id ? null : prev));
+    // Clean up seen history for removed player
+    delete seenRef.current[id];
   }, []);
 
-    const selectPlayer = useCallback((id: string) => {
+  const selectPlayer = useCallback((id: string) => {
     setCurrentPlayerId(id);
     const player = players.find((p) => p.id === id) ?? null;
     setRevealPlayer(player);
@@ -115,62 +112,53 @@ function Index() {
     setRevealPlayer(null);
     setPlayers([]);
     setCurrentPlayerId(null);
-    seenRef.current = {
-      love: new Set(),
-      future: new Set(),
-      past: new Set(),
-      money: new Set(),
-    };
+    seenRef.current = {}; // clears all per-player question history
   }, []);
 
   const shufflePlayer = useCallback(() => {
-  const eligible = players.filter((p) => !p.answered);
-  if (eligible.length < 2 || isShuffling) return;
-  sfx.prime();
-  setIsShuffling(true);
+    const eligible = players.filter((p) => !p.answered);
+    if (eligible.length < 2 || isShuffling) return;
+    sfx.prime();
+    setIsShuffling(true);
 
-  // Pick the winner ONCE upfront
-  const pick = eligible[Math.floor(Math.random() * eligible.length)];
+    const pick = eligible[Math.floor(Math.random() * eligible.length)];
 
-  const totalTicks = 22;
-  let delay = 0;
-  let interval = 60;
-  let lastIdx = -1;
+    const totalTicks = 22;
+    let delay = 0;
+    let interval = 60;
+    let lastIdx = -1;
 
-  for (let i = 0; i < totalTicks - 1; i++) {
+    for (let i = 0; i < totalTicks - 1; i++) {
+      delay += interval;
+      interval += 18;
+      const t = window.setTimeout(() => {
+        let idx = Math.floor(Math.random() * eligible.length);
+        if (eligible.length > 1 && idx === lastIdx) idx = (idx + 1) % eligible.length;
+        lastIdx = idx;
+        setShufflingId(eligible[idx].id);
+        sfx.shuffleTick();
+      }, delay);
+      shuffleTimers.current.push(t);
+    }
+
     delay += interval;
     interval += 18;
-    const t = window.setTimeout(() => {
-      let idx = Math.floor(Math.random() * eligible.length);
-      if (eligible.length > 1 && idx === lastIdx) idx = (idx + 1) % eligible.length;
-      lastIdx = idx;
-      setShufflingId(eligible[idx].id);
+    const lastTickT = window.setTimeout(() => {
+      setShufflingId(pick.id);
       sfx.shuffleTick();
     }, delay);
-    shuffleTimers.current.push(t);
-  }
+    shuffleTimers.current.push(lastTickT);
 
-  // Final tick lands on the winner
-  delay += interval;
-  interval += 18;
-  const lastTickT = window.setTimeout(() => {
-    setShufflingId(pick.id); 
-    sfx.shuffleTick();
-  }, delay);
-  shuffleTimers.current.push(lastTickT);
-
-  
-  // Reveal uses the same pick
-  const finalT = window.setTimeout(() => {
-    setShufflingId(null);
-    setCurrentPlayerId(pick.id);
-    setIsShuffling(false);
-    sfx.shufflePick();
-    setRevealPlayer(pick);
-    shuffleTimers.current = [];
-  }, delay + 200);
-  shuffleTimers.current.push(finalT);
-}, [players, isShuffling]);
+    const finalT = window.setTimeout(() => {
+      setShufflingId(null);
+      setCurrentPlayerId(pick.id);
+      setIsShuffling(false);
+      sfx.shufflePick();
+      setRevealPlayer(pick);
+      shuffleTimers.current = [];
+    }, delay + 200);
+    shuffleTimers.current.push(finalT);
+  }, [players, isShuffling]);
 
   useEffect(() => () => {
     shuffleTimers.current.forEach((t) => clearTimeout(t));
@@ -180,19 +168,33 @@ function Index() {
     setCurrentPlayerId(null);
   }, []);
 
-  
-
   const handleLand = useCallback((cat: CategoryId) => {
     const pool = CATEGORIES[cat].questions;
-    const seen = seenRef.current[cat];
+    const pid = currentPlayerId ?? "__global__";
+
+    // Init seen sets for this player if needed
+    if (!seenRef.current[pid]) {
+      seenRef.current[pid] = {
+        love: new Set(),
+        future: new Set(),
+        past: new Set(),
+        money: new Set(),
+      };
+    }
+
+    const seen = seenRef.current[pid][cat];
+
+    // Reset if all questions exhausted for this player+category
     if (seen.size >= pool.length) seen.clear();
+
     const remaining = pool.filter((q) => !seen.has(q));
     const q = remaining[Math.floor(Math.random() * remaining.length)];
     seen.add(q);
+
     setCategory(cat);
     setQuestion(q);
     setModalOpen(true);
-  }, []);
+  }, [currentPlayerId]);
 
   const handleAnswer = useCallback(() => {
     const pid = currentPlayerId;
@@ -220,7 +222,7 @@ function Index() {
           F • D • G
         </h1>
         <p className="text-muted-foreground max-w-md mx-auto text-sm sm:text-base">
-         The ball land where you're meant to look.
+          The ball land where you're meant to look.
           Love. Past. Future. Money.
           Your heart's truth, the ghost you honor, the dream you chase, and your real wealth.
           Let it fall. Let fate choose.
@@ -291,7 +293,6 @@ function Index() {
         onClose={handleClose}
       />
 
-      {/* ↓ Player reveal overlay — renders on top of everything */}
       <PlayerReveal
         player={revealPlayer}
         onDone={() => setRevealPlayer(null)}
