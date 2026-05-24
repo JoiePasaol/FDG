@@ -41,7 +41,13 @@ function Index() {
   const shuffleTimers = useRef<number[]>([]);
 
   // Per-player seen-question tracking
-  const seenRef = useRef<Record<string, Record<CategoryId, Set<string>>>>({});
+ const seenRef = useRef<Record<CategoryId, Set<string>>>({
+  love: new Set(),
+  future: new Set(),
+  past: new Set(),
+  money: new Set(),
+});
+
 
   const toggleMute = useCallback(() => {
     setMuted((m) => {
@@ -91,12 +97,10 @@ function Index() {
     setCurrentPlayerId((prev) => prev ?? p.id);
   }, []);
 
-  const removePlayer = useCallback((id: string) => {
-    setPlayers((prev) => prev.filter((p) => p.id !== id));
-    setCurrentPlayerId((prev) => (prev === id ? null : prev));
-    // Clean up seen history for removed player
-    delete seenRef.current[id];
-  }, []);
+const removePlayer = useCallback((id: string) => {
+  setPlayers((prev) => prev.filter((p) => p.id !== id));
+  setCurrentPlayerId((prev) => (prev === id ? null : prev));
+}, []);
 
   const selectPlayer = useCallback((id: string) => {
     setCurrentPlayerId(id);
@@ -104,16 +108,22 @@ function Index() {
     setRevealPlayer(player);
   }, [players]);
 
-  const resetAll = useCallback(() => {
-    shuffleTimers.current.forEach((t) => clearTimeout(t));
-    shuffleTimers.current = [];
-    setIsShuffling(false);
-    setShufflingId(null);
-    setRevealPlayer(null);
-    setPlayers([]);
-    setCurrentPlayerId(null);
-    seenRef.current = {}; // clears all per-player question history
-  }, []);
+const resetAll = useCallback(() => {
+  shuffleTimers.current.forEach((t) => clearTimeout(t));
+  shuffleTimers.current = [];
+  setIsShuffling(false);
+  setShufflingId(null);
+  setRevealPlayer(null);
+  setPlayers([]);
+  setCurrentPlayerId(null);
+
+  seenRef.current = {
+    love: new Set(),
+    future: new Set(),
+    past: new Set(),
+    money: new Set(),
+  };
+}, []);
 
   const shufflePlayer = useCallback(() => {
     const eligible = players.filter((p) => !p.answered);
@@ -167,23 +177,13 @@ function Index() {
   const advanceTurn = useCallback(() => {
     setCurrentPlayerId(null);
   }, []);
+
 const handleLand = useCallback((cat: CategoryId) => {
   const pool = CATEGORIES[cat].questions;
-  const pid = currentPlayerId ?? "__global__";
-
-  if (!seenRef.current[pid]) {
-    seenRef.current[pid] = {
-      love: new Set(),
-      future: new Set(),
-      past: new Set(),
-      money: new Set(),
-    };
-  }
-
-  const seen = seenRef.current[pid][cat];
+  const seen = seenRef.current[cat];
   const remaining = pool.filter((q) => !seen.has(q));
 
-if (remaining.length === 0) return;
+  if (remaining.length === 0) return;
 
   const q = remaining[Math.floor(Math.random() * remaining.length)];
   seen.add(q);
@@ -191,7 +191,7 @@ if (remaining.length === 0) return;
   setCategory(cat);
   setQuestion(q);
   setModalOpen(true);
-}, [currentPlayerId]);
+}, []);
 
   const handleAnswer = useCallback(() => {
     const pid = currentPlayerId;
